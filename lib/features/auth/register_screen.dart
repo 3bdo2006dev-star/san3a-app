@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -9,6 +11,8 @@ import '../../core/widgets/san3a_background.dart';
 import '../../data/models/app_user.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../state/account_controller.dart';
+import '../../state/bookings_controller.dart';
+import '../../state/chat_controller.dart';
 
 /// Route: AppRoutes.register ('/register') — matches Frame 7.png (Customer) & Frame 15.png (Craftsman).
 class RegisterScreen extends StatefulWidget {
@@ -69,6 +73,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final AuthRepository repo = _repo;
       if (repo is ApiAuthRepository) {
         final RegisterResult res = await repo.registerWithOtp(req);
+        if (res.autoVerifiedUser != null) {
+          final AppUser activeUser = res.autoVerifiedUser!;
+          AccountController.instance.syncFromUser(activeUser);
+          unawaited(AccountController.instance.loadFromBackend());
+          if (activeUser.role == UserRole.customer) {
+            unawaited(BookingsController.instance.load());
+          }
+          unawaited(ChatController.instance.loadThreads());
+          if (!mounted) return;
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            activeUser.role == UserRole.provider
+                ? AppRoutes.chooseCraft
+                : AppRoutes.home,
+            (Route<dynamic> _) => false,
+          );
+          return;
+        }
         otpTarget = res.otpTarget;
         registeredRole = res.role;
       } else {
