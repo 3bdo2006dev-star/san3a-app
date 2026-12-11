@@ -1,0 +1,176 @@
+import 'package:dio/dio.dart';
+
+import '../../core/network/api_client.dart';
+
+class ApiProviderRepository {
+  ApiProviderRepository._();
+
+  static final ApiProviderRepository instance = ApiProviderRepository._();
+
+  final ApiClient _api = ApiClient.instance;
+
+  Future<Map<String, dynamic>> getDashboard() async {
+    final res = await _api.get('/provider/dashboard');
+    return ApiClient.extractMap(res);
+  }
+
+  Future<bool> setOnlineStatus(bool isOnline) async {
+    final res = await _api.patch(
+      '/provider/online-status',
+      data: <String, dynamic>{'sr_is_online': isOnline},
+    );
+    final Map<String, dynamic> data = ApiClient.extractMap(res);
+    return (data['sr_is_online'] as bool?) ?? isOnline;
+  }
+
+  Future<Map<String, dynamic>> saveWorkArea({
+    required String city,
+    String area = '',
+    required double lat,
+    required double lng,
+    required double radiusKm,
+  }) async {
+    final res = await _api.put(
+      '/provider/work-area',
+      data: <String, dynamic>{
+        'city': city,
+        'area': area,
+        'lat': lat,
+        'lng': lng,
+        'radius_km': radiusKm,
+      },
+    );
+    return ApiClient.extractMap(res);
+  }
+
+  Future<List<Map<String, dynamic>>> saveServices(
+    List<Map<String, dynamic>> services,
+  ) async {
+    final res = await _api.post(
+      '/provider/services',
+      data: <String, dynamic>{'services': services},
+    );
+    return ApiClient.extractList(res);
+  }
+
+  Future<Map<String, dynamic>> getDocuments() async {
+    final res = await _api.get('/provider/documents');
+    return ApiClient.extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> uploadDocument({
+    required String docType,
+    required String filePath,
+    String? docNum,
+    bool isUpdate = false,
+  }) async {
+    final FormData formData = FormData.fromMap(<String, dynamic>{
+      'pd_doc_type': docType,
+      if (docNum != null && docNum.isNotEmpty) 'pd_doc_num': docNum,
+      'file': await MultipartFile.fromFile(filePath),
+    });
+    final res = await _api.postMultipart(
+      isUpdate ? '/provider/documents/update' : '/provider/documents',
+      formData,
+    );
+    return ApiClient.extractMap(res);
+  }
+
+  Future<List<Map<String, dynamic>>> getRequests({
+    String tab = 'pending',
+  }) async {
+    final res = await _api.get(
+      '/provider/requests',
+      queryParameters: <String, dynamic>{'tab': tab, 'limit': 50},
+    );
+    return ApiClient.extractList(res);
+  }
+
+  Future<Map<String, dynamic>> getRequestDetail(int seqId) async {
+    final res = await _api.get('/provider/requests/$seqId');
+    return ApiClient.extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> acceptRequest(int seqId) async {
+    final res = await _api.post('/provider/requests/$seqId/accept');
+    return ApiClient.extractMap(res);
+  }
+
+  Future<void> declineRequest(int seqId) async {
+    await _api.post('/provider/requests/$seqId/decline');
+  }
+
+  Future<Map<String, dynamic>> submitOffer({
+    required int seqId,
+    required double price,
+    int? estimatedMinutes,
+    String? message,
+  }) async {
+    final res = await _api.post(
+      '/provider/offers',
+      data: <String, dynamic>{
+        'seq_id': seqId,
+        'pr_price': price,
+        if (estimatedMinutes != null) 'pr_estimated': estimatedMinutes,
+        if (message != null && message.isNotEmpty) 'pr_message': message,
+      },
+    );
+    return ApiClient.extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> updateBookingStatus(
+    int boId, {
+    required String status,
+    String? reason,
+  }) async {
+    final res = await _api.patch(
+      '/bookings/$boId/status',
+      data: <String, dynamic>{
+        'status': status,
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+      },
+    );
+    return ApiClient.extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> completeBooking(
+    int boId, {
+    required String proofPhotoPath,
+    double extraAmount = 0,
+    String? extraNotes,
+    String? receiptPhotoPath,
+    String paymentMethod = 'cash',
+  }) async {
+    final FormData formData = FormData.fromMap(<String, dynamic>{
+      'proof_photo': await MultipartFile.fromFile(proofPhotoPath),
+      if (receiptPhotoPath != null)
+        'receipt_photo': await MultipartFile.fromFile(receiptPhotoPath),
+      'extra_amount': extraAmount,
+      if (extraNotes != null && extraNotes.isNotEmpty)
+        'extra_notes': extraNotes,
+      'payment_method': paymentMethod,
+    });
+    final res = await _api.postMultipart('/bookings/$boId/complete', formData);
+    return ApiClient.extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> getWallet() async {
+    final res = await _api.get(
+      '/provider/wallet',
+      queryParameters: <String, dynamic>{'limit': 30},
+    );
+    return ApiClient.extractMap(res);
+  }
+
+  Future<List<Map<String, dynamic>>> getVerifiedJobs() async {
+    final res = await _api.get('/provider/verified-jobs');
+    return ApiClient.extractList(res);
+  }
+
+  Future<void> savePortfolio(List<String> photoKeys) async {
+    await _api.put(
+      '/provider/portfolio',
+      data: <String, dynamic>{'photo_keys': photoKeys},
+    );
+  }
+}
