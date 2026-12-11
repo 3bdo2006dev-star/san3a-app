@@ -6,8 +6,13 @@ export interface DbClient {
   query<T extends QueryResultRow = any>(text: string, params?: any[]): Promise<QueryResult<T>>;
 }
 
+const needsSsl =
+  env.DATABASE_URL.includes('sslmode=require') ||
+  (!env.DATABASE_URL.includes('localhost') && !env.DATABASE_URL.includes('127.0.0.1'));
+
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
+  ssl: needsSsl ? { rejectUnauthorized: false } : false,
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,

@@ -35,8 +35,16 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === 'true'),
-  AI_SERVICE_URL: z.string().url().default('http://localhost:8001'),
+  AI_SERVICE_URL: z
+    .string()
+    .default('http://localhost:8001')
+    .transform((v) => (/^https?:\/\//i.test(v) ? v : `http://${v}`)),
   AI_INTERNAL_API_KEY: z.string().min(4).default('san3a_internal_ai_key'),
+  SMTP_HOST: z.string().default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().optional().default('San3a App <no-reply@san3a.app>'),
 });
 
 const parsed = envSchema.safeParse(process.env);

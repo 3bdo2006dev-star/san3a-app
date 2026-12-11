@@ -8,6 +8,7 @@ import { logger } from '../../config/logger';
 import { RedisStore, redisStore } from '../../config/redis';
 import { AuthPayload, UserRole } from '../../middleware/auth.middleware';
 import { Errors } from '../../utils/errors';
+import { isEmailOtpConfigured, sendOtpEmail } from './mailer.service';
 
 export type OtpPurpose = 'verify_account' | 'reset_password';
 
@@ -39,13 +40,34 @@ export class AuthService {
   }
 
   private generateOtpCode(): string {
+    if (isEmailOtpConfigured()) {
+      return String(crypto.randomInt(1000, 10000));
+    }
     if (env.NODE_ENV !== 'production' && env.OTP_DEV_FIXED_CODE) {
       return env.OTP_DEV_FIXED_CODE;
     }
     return String(crypto.randomInt(1000, 10000));
   }
 
-  private async issueOtp(purpose: OtpPurpose, target: string): Promise<void> {
+  private async resolveEmailForTarget(target: string, emailHint?: string | null): Promise<string | null> {
+    if (emailHint && emailHint.trim()) return emailHint.trim();
+    if (target.includes('@')) return target.trim();
+    try {
+      const { rows } = await this.db.query<{ u_email: string | null }>(
+        `SELECT u_email FROM users WHERE u_phone = $1 LIMIT 1`,
+        [target]
+      );
+      return rows[0]?.u_email ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async issueOtp(
+    purpose: OtpPurpose,
+    target: string,
+    emailHint?: string | null
+  ): Promise<void> {
     const cooldownKey = `otp:cooldown:${purpose}:${target}`;
     const canSend = await this.redis.setNX(cooldownKey, '1', env.OTP_RESEND_COOLDOWN_SECONDS);
     if (!canSend) {
@@ -56,7 +78,12 @@ export class AuthService {
     const attemptsKey = `otp:attempts:${purpose}:${target}`;
     await this.redis.set(otpKey, this.hashOtp(purpose, target, code), env.OTP_TTL_SECONDS);
     await this.redis.del(attemptsKey);
-    logger.debug({ purpose, target }, 'OTP issued');
+
+    const emailTo = await this.resolveEmailForTarget(target, emailHint);
+    if (emailTo) {
+      await sendOtpEmail(emailTo, code, purpose);
+    }
+    logger.debug({ purpose, target, emailed: Boolean(emailTo && isEmailOtpConfigured()) }, 'OTP issued');
   }
 
   private async verifyAndConsumeOtp(purpose: OtpPurpose, target: string, code: string): Promise<void> {
@@ -164,7 +191,7 @@ export class AuthService {
       return user;
     });
 
-    await this.issueOtp('verify_account', target);
+    await this.issueOtp('verify_account', target, created.u_email);
 
     return {
       u_id: Number(created.u_id),
@@ -199,14 +226,14 @@ export class AuthService {
   }
 
   async resendOtp(input: { target: string; purpose: OtpPurpose }) {
-    const { rows } = await this.db.query<{ u_id: number }>(
+    const { rows } = await this.db.query<{ u_id: number; u_email?: string | null }>(
       `SELECT u_id FROM users WHERE u_phone = $1 OR u_email = $1`,
       [input.target]
     );
     if (rows.length === 0) {
       throw Errors.notFound('USER_NOT_FOUND', 'No account matches this phone or email');
     }
-    await this.issueOtp(input.purpose, input.target);
+    await this.issueOtp(input.purpose, input.target, rows[0].u_email ?? null);
     return { resend_after_seconds: env.OTP_RESEND_COOLDOWN_SECONDS };
   }
 
@@ -278,12 +305,12 @@ export class AuthService {
   }
 
   async forgotPassword(identifier: string) {
-    const { rows } = await this.db.query<{ u_id: number }>(
+    const { rows } = await this.db.query<{ u_id: number; u_email?: string | null }>(
       `SELECT u_id FROM users WHERE u_phone = $1 OR u_email = $1`,
       [identifier]
     );
     if (rows.length > 0) {
-      await this.issueOtp('reset_password', identifier);
+      await this.issueOtp('reset_password', identifier, rows[0].u_email ?? null);
     }
     return { resend_after_seconds: env.OTP_RESEND_COOLDOWN_SECONDS };
   }
