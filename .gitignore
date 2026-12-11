@@ -21,6 +21,7 @@ ios/.symlinks/
 # OS
 .DS_Store
 Thumbs.db
+*.apk
 
 # Python / AI / Backend local envs & secrets
 __pycache__/
