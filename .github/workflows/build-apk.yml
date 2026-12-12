@@ -49,7 +49,7 @@ jobs:
         run: |
           API_URL="${{ inputs.api_base_url }}"
           if [ -z "$API_URL" ]; then
-            API_URL="http://10.149.103.62:3000/api/v1"
+            API_URL="https://san3a-app-xi.vercel.app/api/v1"
           fi
           echo "Building APK with API_BASE_URL=$API_URL"
           flutter build apk --release --dart-define="API_BASE_URL=$API_URL"

@@ -191,6 +191,32 @@ export class AuthService {
       return user;
     });
 
+    if (env.AUTO_VERIFY_ON_REGISTER && !isEmailOtpConfigured() && env.NODE_ENV !== 'test') {
+      const { rows: activated } = await this.db.query<UserRow>(
+        `UPDATE users SET u_status = 'active', u_updated_at = NOW()
+         WHERE u_phone = $1 OR u_email = $1
+         RETURNING u_id, u_f_name, u_l_name, u_phone, u_email, u_profile_image, u_role, u_status`,
+        [target]
+      );
+      const activeUser = activated[0] ?? created;
+      if (activeUser.u_role === 'provider') {
+        const sp = await this.db.query<{ sr_id: number }>(
+          `SELECT sr_id FROM service_provider WHERE u_id = $1`,
+          [activeUser.u_id]
+        );
+        activeUser.sr_id = sp.rows[0]?.sr_id ?? null;
+      }
+      const tokens = await this.issueTokens(activeUser);
+      return {
+        u_id: Number(activeUser.u_id),
+        u_role: activeUser.u_role,
+        otp_target: target,
+        resend_after_seconds: 0,
+        auto_verified: true,
+        ...tokens,
+      };
+    }
+
     await this.issueOtp('verify_account', target, created.u_email);
 
     return {
