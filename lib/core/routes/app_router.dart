@@ -14,6 +14,7 @@ import '../../features/account/profile_screen.dart';
 import '../../features/account/saved_providers_screen.dart';
 import '../../features/account/settings_screen.dart';
 import '../../features/ai/ai_diagnosis_screen.dart';
+import '../../features/admin/admin_dashboard_screen.dart';
 import '../../features/auth/forgot_password_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/otp_verification_screen.dart';
@@ -26,7 +27,6 @@ import '../../features/bookings/set_budget_screen.dart';
 import '../../features/categories/categories_screen.dart';
 import '../../features/categories/category_technicians_screen.dart';
 import '../../features/chat/chat_room_screen.dart';
-import '../../features/chat/voice_call_screen.dart';
 import '../../features/details/booking_details_screen.dart';
 import '../../features/details/inspection_report_screen.dart';
 import '../../features/details/invoice_summary_screen.dart';
@@ -36,6 +36,7 @@ import '../../features/details/technician_details_screen.dart';
 import '../../features/location/my_location_screen.dart';
 import '../../features/location/select_location_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
+import '../../features/onboarding/app_language_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/provider/active_job_screen.dart';
 import '../../features/provider/all_requests_screen.dart';
@@ -79,6 +80,8 @@ abstract final class AppRouter {
     switch (settings.name) {
       case AppRoutes.splash:
         return _fade(const SplashScreen(), settings);
+      case AppRoutes.appLanguage:
+        return _fade(const AppLanguageScreen(), settings);
       case AppRoutes.onboarding:
         return _fade(const OnboardingScreen(), settings);
       case AppRoutes.roleSelection:
@@ -182,6 +185,8 @@ abstract final class AppRouter {
         return _slide(const SecurityIdStatusScreen(), settings);
       case AppRoutes.updateDocument:
         return _slide(const UpdateDocumentScreen(), settings);
+      case AppRoutes.adminDashboard:
+        return _fade(const AdminDashboardScreen(), settings);
       case AppRoutes.home:
         return _fade(
           MainShell(
@@ -309,25 +314,6 @@ abstract final class AppRouter {
         return _slide(
           BookingConfirmedScreen(
             providerName: args is String ? args : 'Mahmoud',
-          ),
-          settings,
-        );
-      case AppRoutes.voiceCall:
-        String calleeName = 'Ahmed Hassan';
-        bool isProvider = false;
-        int? boId;
-        if (args is Map<String, Object?>) {
-          if (args['name'] is String) calleeName = args['name']! as String;
-          if (args['isProvider'] is bool) {
-            isProvider = args['isProvider']! as bool;
-          }
-          if (args['boId'] is int) boId = args['boId']! as int;
-        }
-        return _slide(
-          VoiceCallScreen(
-            calleeName: calleeName,
-            isProviderMode: isProvider,
-            boId: boId,
           ),
           settings,
         );

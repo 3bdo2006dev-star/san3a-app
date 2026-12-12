@@ -23,7 +23,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
   @override
   void initState() {
     super.initState();
-    BookingsController.instance.load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) BookingsController.instance.load();
+    });
   }
 
   @override

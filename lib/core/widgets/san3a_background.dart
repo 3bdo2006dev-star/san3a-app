@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'app_logo.dart';
 
 /// Signature SAN3A deep-emerald background with subtle grid, organic waves,
 /// and diagonal emerald accent lines matching the HIRAFY APP design frames.
@@ -242,35 +243,7 @@ class San3aLogoCircle extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            SizedBox(
-              width: size * 0.42,
-              height: size * 0.36,
-              child: Stack(
-                alignment: Alignment.center,
-                children: <Widget>[
-                  Icon(
-                    Icons.home_outlined,
-                    size: size * 0.34,
-                    color: Colors.white,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF052218),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.build_rounded,
-                        size: size * 0.17,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            San3aLogoEmblem(size: size * 0.40),
             SizedBox(height: size * 0.03),
             Text(
               'SAN3A',

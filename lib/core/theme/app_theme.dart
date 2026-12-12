@@ -78,6 +78,14 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Cairo',
+      fontFamilyFallback: const <String>[
+        'Cairo',
+        'Tajawal',
+        'Segoe UI',
+        'Arial',
+        'sans-serif',
+      ],
       brightness: scheme.brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffold,

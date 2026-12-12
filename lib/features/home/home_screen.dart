@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/location/picked_location.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/san3a_background.dart';
@@ -93,7 +94,11 @@ class _HomeScreenState extends State<HomeScreen> {
       AppRoutes.myLocation,
       arguments: _location,
     );
-    if (picked is String && picked.trim().isNotEmpty && mounted) {
+    if (!mounted) return;
+    if (picked is PickedLocation) {
+      AccountController.instance.setCurrentLocation(picked);
+      setState(() => _location = picked.shortLabel);
+    } else if (picked is String && picked.trim().isNotEmpty) {
       setState(() => _location = picked.trim());
     }
   }

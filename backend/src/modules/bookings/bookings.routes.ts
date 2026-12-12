@@ -14,15 +14,16 @@ import { storageProvider, uploadMiddleware } from '../uploads/storage.service';
 import { paymentGateway } from './payment.gateway';
 
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
-  pending: ['accepted'],
-  accepted: ['en_route', 'arrived'],
-  en_route: ['arrived'],
-  arrived: ['in_progress'],
+  pending: ['accepted', 'cancelled'],
+  accepted: ['en_route', 'arrived', 'completed', 'cancelled'],
+  en_route: ['arrived', 'completed'],
+  arrived: ['in_progress', 'completed'],
+  in_progress: ['completed'],
 };
 
 const statusSchema = z
   .object({
-    status: z.enum(['accepted', 'en_route', 'arrived', 'in_progress']),
+    status: z.enum(['accepted', 'en_route', 'arrived', 'in_progress', 'completed', 'cancelled']),
     reason: z.string().trim().max(500).optional().nullable(),
   })
   .strict();
@@ -134,8 +135,8 @@ export function createBookingsRouter(
 
         const upRes = await tx.query(
           `UPDATE booking
-           SET bo_status = $1,
-               bo_agreed_at = CASE WHEN $1 = 'accepted' AND bo_agreed_at IS NULL THEN NOW() ELSE bo_agreed_at END,
+           SET bo_status = $1::varchar,
+               bo_agreed_at = CASE WHEN $1::text = 'accepted' AND bo_agreed_at IS NULL THEN NOW() ELSE bo_agreed_at END,
                bo_updated_at = NOW()
            WHERE bo_id = $2
            RETURNING *`,
@@ -145,6 +146,15 @@ export function createBookingsRouter(
           await tx.query(`UPDATE service_requests SET seq_status = 'accepted', seq_updated_at = NOW() WHERE seq_id = $1`, [
             b.seq_id,
           ]);
+        }
+        if (status === 'completed') {
+          await tx.query(`UPDATE service_requests SET seq_status = 'completed', seq_updated_at = NOW() WHERE seq_id = $1`, [
+            b.seq_id,
+          ]);
+          await tx.query(
+            `UPDATE service_provider SET sr_total_com_jobs = sr_total_com_jobs + 1, sr_updated_at = NOW() WHERE sr_id = $1`,
+            [b.sr_id]
+          );
         }
         await tx.query(
           `INSERT INTO booking_status_history (bo_id, bosh_status, bosh_changed_by, bosh_reason)

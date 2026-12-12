@@ -73,10 +73,18 @@ class ChatThread {
   final DateTime? serverLastMessageAt;
 
   String get lastMessage {
-    if (messages.isNotEmpty) return messages.last.text;
-    if (serverLastMessage != null && serverLastMessage!.isNotEmpty) {
-      return serverLastMessage!;
+    String raw = '';
+    if (messages.isNotEmpty) {
+      raw = messages.last.text;
+    } else if (serverLastMessage != null && serverLastMessage!.isNotEmpty) {
+      raw = serverLastMessage!;
     }
+    if (raw.startsWith('[SAN3A_LOC]|')) {
+      final List<String> parts = raw.split('|');
+      final String addr = parts.length >= 4 ? parts.sublist(3).join('|') : '';
+      return addr.isNotEmpty ? '📍 $addr' : '📍 Shared Location';
+    }
+    if (raw.isNotEmpty) return raw;
     return 'Start a conversation';
   }
 

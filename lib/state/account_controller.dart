@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/location/picked_location.dart';
 import '../core/network/token_storage.dart';
 import '../data/mock/mock_account_data.dart';
 import '../data/models/account_models.dart';
@@ -32,6 +33,7 @@ class AccountController extends ChangeNotifier {
   final List<SavedProvider> _saved = <SavedProvider>[];
   final List<SavedAddress> _addresses = <SavedAddress>[];
   Locale _locale = const Locale('en');
+  PickedLocation? _currentLocation;
   bool _pushEnabled = true;
   bool _bookingUpdates = true;
   bool _isLoading = false;
@@ -43,6 +45,7 @@ class AccountController extends ChangeNotifier {
   List<SavedProvider> get savedProviders => List<SavedProvider>.unmodifiable(_saved);
   List<SavedAddress> get addresses => List<SavedAddress>.unmodifiable(_addresses);
   Locale get locale => _locale;
+  PickedLocation? get currentLocation => _currentLocation;
   bool get pushEnabled => _pushEnabled;
   bool get bookingUpdates => _bookingUpdates;
   bool get isLoading => _isLoading;
@@ -90,6 +93,17 @@ class AccountController extends ChangeNotifier {
       _addresses
         ..clear()
         ..addAll(addrs);
+      if (_currentLocation == null && addrs.isNotEmpty) {
+        final SavedAddress first = addrs.first;
+        _currentLocation = PickedLocation(
+          latitude: first.latitude ?? 31.184512,
+          longitude: first.longitude ?? 30.521044,
+          addressLine: first.addressLine,
+          area: first.area,
+          city: first.city,
+          formattedAddress: first.displaySummary,
+        );
+      }
 
       if (_user?.role != UserRole.provider &&
           me.role != 'Verified Service Provider') {
@@ -119,6 +133,11 @@ class AccountController extends ChangeNotifier {
       email: email,
     );
     _profile = updated.copyWith(srId: _profile.srId);
+    notifyListeners();
+  }
+
+  void setCurrentLocation(PickedLocation location) {
+    _currentLocation = location;
     notifyListeners();
   }
 

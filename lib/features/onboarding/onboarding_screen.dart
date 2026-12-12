@@ -87,11 +87,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           Text(
                             AppL10n.tr(item.title),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 27,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
+                              letterSpacing: AppL10n.isAr ? null : -0.3,
                             ),
                           ),
                           const SizedBox(height: 14),

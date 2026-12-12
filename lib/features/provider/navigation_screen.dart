@@ -248,26 +248,6 @@ class _NavigationScreenState extends State<NavigationScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.white,
-                        child: IconButton(
-                          onPressed: () => Navigator.of(context).pushNamed(
-                            AppRoutes.voiceCall,
-                            arguments: <String, Object?>{
-                              'name': _clientName,
-                              'isProvider': true,
-                              if (_boId != null) 'boId': _boId,
-                            },
-                          ),
-                          icon: const Icon(
-                            Icons.phone_rounded,
-                            color: Color(0xFF062C1F),
-                            size: 18,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 14),

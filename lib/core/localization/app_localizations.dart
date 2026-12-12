@@ -391,5 +391,16 @@ abstract final class AppL10n {
     'Socket Fixing #115': 'إصلاح مقبس #115',
     'Completed on Sep 20, 2026 • Client: Sara T.':
         'مكتمل في 20 سبتمبر 2026 • العميل: سارة ط.',
+    'Earnings': 'الأرباح',
+    'Accepted': 'مقبول',
+    'In Progress': 'جاري التنفيذ',
+    'Arrived': 'وصلت',
+    'On the Way': 'في الطريق',
+    'Service': 'الخدمة',
+    'accepted': 'مقبول',
+    'pending': 'قيد الانتظار',
+    'in_progress': 'جاري التنفيذ',
+    'completed': 'مكتمل',
+    'cancelled': 'ملغي',
   };
 }

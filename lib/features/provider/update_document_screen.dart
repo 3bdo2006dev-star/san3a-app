@@ -17,11 +17,11 @@ class UpdateDocumentScreen extends StatefulWidget {
 
 class _UpdateDocumentScreenState extends State<UpdateDocumentScreen> {
   int _selectedDoc = 0; // 0 = National ID, 1 = Selfie
-  String? _filePath;
+  XFile? _pickedFile;
   bool _submitting = false;
   final TextEditingController _reason = TextEditingController();
 
-  bool get _uploaded => _filePath != null;
+  bool get _uploaded => _pickedFile != null;
 
   Future<void> _pickFile() async {
     final XFile? file = await ImagePicker().pickImage(
@@ -29,13 +29,13 @@ class _UpdateDocumentScreenState extends State<UpdateDocumentScreen> {
       imageQuality: 85,
     );
     if (file != null && mounted) {
-      setState(() => _filePath = file.path);
+      setState(() => _pickedFile = file);
     }
   }
 
   Future<void> _submit() async {
     if (_submitting) return;
-    if (_filePath == null) {
+    if (_pickedFile == null) {
       showMessage(
         context,
         AppL10n.pick('Please upload a document photo first.', 'يرجى رفع صورة المستند أولاً.'),
@@ -47,7 +47,7 @@ class _UpdateDocumentScreenState extends State<UpdateDocumentScreen> {
     try {
       await ApiProviderRepository.instance.uploadDocument(
         docType: _selectedDoc == 1 ? 'selfie' : 'national_id_front',
-        filePath: _filePath!,
+        file: _pickedFile,
         isUpdate: true,
       );
       if (!mounted) return;

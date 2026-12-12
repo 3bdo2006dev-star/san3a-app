@@ -177,7 +177,10 @@ class SavedAddress {
   }
 
   factory SavedAddress.fromJson(Map<String, dynamic> json) {
-    final int? idInt = (json['ad_id'] as num?)?.toInt();
+    final dynamic rawId = json['ad_id'];
+    final int? idInt = rawId is num
+        ? rawId.toInt()
+        : int.tryParse((rawId ?? '').toString());
     return SavedAddress(
       id: (idInt ?? json['id'] ?? '').toString(),
       adId: idInt,

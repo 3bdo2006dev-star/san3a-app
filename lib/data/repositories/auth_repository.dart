@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/realtime_service.dart';
@@ -41,13 +43,15 @@ class ApiAuthRepository implements AuthRepository {
     required String password,
   }) async {
     try {
-      final res = await _api.post(
-        '/auth/login',
-        data: <String, dynamic>{
-          'identifier': _normalizeIdentifier(identifier),
-          'password': password,
-        },
-      );
+      final res = await _api
+          .post(
+            '/auth/login',
+            data: <String, dynamic>{
+              'identifier': _normalizeIdentifier(identifier),
+              'password': password,
+            },
+          )
+          .timeout(const Duration(seconds: 15));
       final Map<String, dynamic> data = ApiClient.extractMap(res);
       final String accessToken = data['access_token'] as String? ?? '';
       final String refreshToken = data['refresh_token'] as String? ?? '';
@@ -59,10 +63,17 @@ class ApiAuthRepository implements AuthRepository {
         refreshToken: refreshToken,
         user: user,
       );
-      await RealtimeService.instance.connect();
+      unawaited(RealtimeService.instance.connect().catchError((_) {}));
       return user;
+    } on TimeoutException {
+      throw const AuthException(
+        'Login timed out. Please check that the backend server is running.',
+        code: 'TIMEOUT',
+      );
     } on ApiException catch (e) {
       throw AuthException(e.message, code: e.code);
+    } catch (e) {
+      throw AuthException(e.toString());
     }
   }
 
@@ -98,29 +109,11 @@ class ApiAuthRepository implements AuthRepository {
       );
       final Map<String, dynamic> data = ApiClient.extractMap(res);
       final String roleStr = (data['u_role'] as String? ?? 'customer').toLowerCase();
-      AppUser? autoVerifiedUser;
-      if (data['auto_verified'] == true &&
-          data['access_token'] is String &&
-          data['user'] is Map) {
-        final String accessToken = data['access_token'] as String;
-        final String refreshToken = data['refresh_token'] as String? ?? '';
-        final AppUser user = AppUser.fromJson(
-          Map<String, dynamic>.from(data['user'] as Map),
-        );
-        await _storage.saveSession(
-          accessToken: accessToken,
-          refreshToken: refreshToken,
-          user: user,
-        );
-        await RealtimeService.instance.connect();
-        autoVerifiedUser = user;
-      }
       return RegisterResult(
         userId: (data['u_id'] as num).toInt(),
         role: roleStr == 'provider' ? UserRole.provider : UserRole.customer,
         otpTarget: (data['otp_target'] as String?) ?? (phone.isNotEmpty ? phone : email),
         resendAfterSeconds: (data['resend_after_seconds'] as num?)?.toInt() ?? 45,
-        autoVerifiedUser: autoVerifiedUser,
       );
     } on ApiException catch (e) {
       throw AuthException(e.message, code: e.code);

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/location/egypt_governorates.dart';
+import '../../core/location/geocoding_service.dart';
+import '../../core/location/picked_location.dart';
 import '../../core/network/realtime_service.dart';
-import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/external_url.dart';
 import '../../core/utils/feedback_helper.dart';
 import '../../core/widgets/san3a_background.dart';
 import '../../core/widgets/san3a_tech_avatar.dart';
@@ -37,7 +40,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       RealtimeService.instance.joinConversation(widget.thread.convId!);
       ChatController.instance.loadMessages(widget.thread).then((_) => _scrollToBottom());
     } else {
-      ChatController.instance.markRead(widget.thread.id);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ChatController.instance.markRead(widget.thread.id);
+      });
     }
   }
 
@@ -76,6 +81,134 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     }
   }
 
+  Future<void> _sendLocation(PickedLocation loc) async {
+    final String payload =
+        '[SAN3A_LOC]|${loc.latitude.toStringAsFixed(6)}|${loc.longitude.toStringAsFixed(6)}|${loc.formattedAddress}';
+    try {
+      await ChatController.instance.sendMessageRemote(widget.thread, payload);
+      _scrollToBottom();
+    } catch (e) {
+      if (!mounted) return;
+      showMessage(context, e.toString(), isError: true);
+    }
+  }
+
+  Future<void> _openAttachmentSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor:
+          widget.isProviderMode ? const Color(0xFF062C1F) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (BuildContext sheetCtx) {
+        final Color titleColor =
+            widget.isProviderMode ? Colors.white : const Color(0xFF0F2A23);
+        final Color subColor =
+            widget.isProviderMode ? Colors.white70 : const Color(0xFF64748B);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: subColor.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  AppL10n.pick('Share Location', 'مشاركة الموقع'),
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: AppColors.primary,
+                    child: Icon(
+                      Icons.my_location_rounded,
+                      color: Color(0xFF052E20),
+                    ),
+                  ),
+                  title: Text(
+                    AppL10n.pick(
+                      'Share Current Location (GPS)',
+                      'مشاركة موقعي الحالي (GPS)',
+                    ),
+                    style: TextStyle(
+                      color: titleColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    AppL10n.pick(
+                      'Detect address automatically',
+                      'تحديد العنوان تلقائياً',
+                    ),
+                    style: TextStyle(color: subColor, fontSize: 12.5),
+                  ),
+                  onTap: () async {
+                    Navigator.of(sheetCtx).pop();
+                    final PickedLocation loc =
+                        await GeocodingService.instance.getCurrentLocation();
+                    if (!mounted) return;
+                    await _sendLocation(loc);
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.18),
+                    child: const Icon(
+                      Icons.location_city_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: Text(
+                    AppL10n.pick(
+                      'Choose Governorate',
+                      'اختيار المحافظة',
+                    ),
+                    style: TextStyle(
+                      color: titleColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    AppL10n.pick(
+                      'Select from all 27 Egyptian governorates',
+                      'اختر من جميع محافظات مصر (27 محافظة)',
+                    ),
+                    style: TextStyle(color: subColor, fontSize: 12.5),
+                  ),
+                  onTap: () async {
+                    Navigator.of(sheetCtx).pop();
+                    final EgyptGovernorate? gov =
+                        await EgyptGovernorates.showPicker(context);
+                    if (gov == null || !mounted) return;
+                    await _sendLocation(gov.toPickedLocation());
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ChatController controller = ChatController.instance;
@@ -104,7 +237,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            AppL10n.tr(widget.thread.technicianName),
+                            widget.thread.technicianName,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16.5,
@@ -119,45 +252,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                 backgroundColor: AppColors.primary,
                               ),
                               const SizedBox(width: 6),
-                              Text(
-                                AppL10n.tr('Online'),
-                                style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
+                              Flexible(
+                                child: Text(
+                                  widget.thread.boId != null
+                                      ? '${AppL10n.tr('Online')} • ${AppL10n.pick('Booking #${widget.thread.boId}', 'طلب #${widget.thread.boId}')}'
+                                      : AppL10n.tr('Online'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).pushNamed(
-                        AppRoutes.voiceCall,
-                        arguments: <String, Object?>{
-                          'name': widget.thread.technicianName,
-                          'isProvider': widget.isProviderMode,
-                          if (widget.thread.boId != null)
-                            'boId': widget.thread.boId,
-                        },
-                      ),
-                      child: Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: widget.isProviderMode
-                              ? AppColors.emeraldCard
-                              : AppColors.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.phone_rounded,
-                          color: widget.isProviderMode
-                              ? AppColors.primary
-                              : const Color(0xFF052E20),
-                          size: 21,
-                        ),
                       ),
                     ),
                   ],
@@ -269,17 +380,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                 ),
                               ),
                             ),
-                            Container(
-                              width: 28,
-                              height: 28,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE2E8F0),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.add_rounded,
-                                color: Color(0xFF475569),
-                                size: 18,
+                            GestureDetector(
+                              onTap: _openAttachmentSheet,
+                              child: Container(
+                                width: 30,
+                                height: 30,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFE2E8F0),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.add_rounded,
+                                  color: Color(0xFF475569),
+                                  size: 18,
+                                ),
                               ),
                             ),
                           ],
@@ -335,6 +449,8 @@ class _Bubble extends StatelessWidget {
         ? (isProviderMode ? const Color(0xFF052E20) : Colors.white)
         : (isProviderMode ? Colors.white : const Color(0xFF0F2A23));
 
+    final _ParsedLocation? loc = _ParsedLocation.tryParse(message.text);
+
     return Align(
       alignment: fromUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -351,10 +467,69 @@ class _Bubble extends StatelessWidget {
           crossAxisAlignment:
               fromUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              message.text,
-              style: TextStyle(color: fg, fontSize: 14.5, height: 1.35),
-            ),
+            if (loc != null) ...<Widget>[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(Icons.location_on_rounded, color: fg, size: 20),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      AppL10n.pick('Shared Location', 'موقع مشارك'),
+                      style: TextStyle(
+                        color: fg,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                loc.address,
+                style: TextStyle(color: fg, fontSize: 14, height: 1.35),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final String url =
+                      'https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}';
+                  final bool opened = await openExternalUrl(url);
+                  if (!opened && context.mounted) {
+                    showMessage(
+                      context,
+                      AppL10n.pick(
+                        'Location link copied to clipboard',
+                        'تم نسخ رابط الموقع',
+                      ),
+                    );
+                  }
+                },
+                icon: Icon(Icons.map_rounded, size: 16, color: fg),
+                label: Text(
+                  AppL10n.pick('Open in Maps', 'فتح في الخريطة'),
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: fg.withValues(alpha: 0.45)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ] else
+              Text(
+                message.text,
+                style: TextStyle(color: fg, fontSize: 14.5, height: 1.35),
+              ),
             const SizedBox(height: 6),
             Text(
               '${message.sentAt.hour % 12 == 0 ? 12 : message.sentAt.hour % 12}:${message.sentAt.minute.toString().padLeft(2, '0')} ${message.sentAt.hour >= 12 ? 'PM' : 'AM'}',
@@ -366,6 +541,33 @@ class _Bubble extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ParsedLocation {
+  const _ParsedLocation({
+    required this.lat,
+    required this.lng,
+    required this.address,
+  });
+
+  final double lat;
+  final double lng;
+  final String address;
+
+  static _ParsedLocation? tryParse(String text) {
+    if (!text.startsWith('[SAN3A_LOC]|')) return null;
+    final List<String> parts = text.split('|');
+    if (parts.length < 4) return null;
+    final double? lat = double.tryParse(parts[1]);
+    final double? lng = double.tryParse(parts[2]);
+    if (lat == null || lng == null) return null;
+    final String addr = parts.sublist(3).join('|').trim();
+    return _ParsedLocation(
+      lat: lat,
+      lng: lng,
+      address: addr.isNotEmpty ? addr : '$lat, $lng',
     );
   }
 }

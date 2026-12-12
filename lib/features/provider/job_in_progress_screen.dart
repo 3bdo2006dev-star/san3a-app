@@ -297,26 +297,6 @@ class _JobInProgressScreenState extends State<JobInProgressScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppColors.declineNavy,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          onPressed: () => Navigator.of(context).pushNamed(
-                            AppRoutes.voiceCall,
-                            arguments: <String, Object?>{
-                              'name': 'Youssef Mahmoud',
-                              'isProvider': true,
-                            },
-                          ),
-                          icon: const Icon(
-                            Icons.phone_rounded,
-                            color: AppColors.primary,
-                            size: 15,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),

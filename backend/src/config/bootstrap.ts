@@ -152,7 +152,7 @@ const DEMO_PROVIDERS: SeedProviderDef[] = [
 async function seedAppDemoData(db: DbClient): Promise<void> {
   const custPassHash = await bcrypt.hash('Customer123', 10);
   const provPassHash = await bcrypt.hash('Provider123', 10);
-  const adminPassHash = await bcrypt.hash('Admin123!', 10);
+  const adminPassHash = await bcrypt.hash('admin123', 10);
 
   await withTransaction(async (tx) => {
     // 1. Demo Customer (matches Flutter LoginScreen Demo Customer chip)
@@ -178,7 +178,7 @@ async function seedAppDemoData(db: DbClient): Promise<void> {
     await tx.query(
       `INSERT INTO users (u_f_name, u_l_name, u_phone, u_email, u_password_hash, u_role, u_status)
        VALUES ('Admin', 'San3a', '01099990000', 'admin@san3a.app', $1, 'admin', 'active')
-       ON CONFLICT (u_email) DO NOTHING`,
+       ON CONFLICT (u_email) DO UPDATE SET u_password_hash = $1, u_role = 'admin', u_status = 'active'`,
       [adminPassHash]
     );
 
@@ -276,6 +276,15 @@ export async function ensureDatabaseReady(
   if (demoCheck.rows.length === 0 || options.force) {
     logger.info('Seeding demo customer, admin, and verified providers...');
     await seedAppDemoData(db);
+  } else {
+    // Always keep Demo Admin credentials synced even on existing databases
+    const adminPassHash = await bcrypt.hash('admin123', 10);
+    await db.query(
+      `INSERT INTO users (u_f_name, u_l_name, u_phone, u_email, u_password_hash, u_role, u_status)
+       VALUES ('Admin', 'San3a', '01099990000', 'admin@san3a.app', $1, 'admin', 'active')
+       ON CONFLICT (u_email) DO UPDATE SET u_password_hash = $1, u_role = 'admin', u_status = 'active'`,
+      [adminPassHash]
+    );
   }
 
   logger.info('PostgreSQL database schema & seed data verified');

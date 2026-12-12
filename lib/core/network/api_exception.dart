@@ -54,10 +54,12 @@ class ApiException implements Exception {
           message: 'Cannot reach the server. Make sure the backend is running.',
         );
       default:
+        final String fallbackMsg = err.message ??
+            (err.error != null ? err.error.toString() : 'Unexpected network error');
         return ApiException(
           statusCode: res?.statusCode,
           code: 'REQUEST_FAILED',
-          message: err.message ?? 'Unexpected network error',
+          message: fallbackMsg,
         );
     }
   }

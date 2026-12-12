@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/location/egypt_governorates.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/feedback_helper.dart';
@@ -11,8 +10,6 @@ import '../../core/widgets/san3a_background.dart';
 import '../../data/models/app_user.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../state/account_controller.dart';
-import '../../state/bookings_controller.dart';
-import '../../state/chat_controller.dart';
 
 /// Route: AppRoutes.register ('/register') — matches Frame 7.png (Customer) & Frame 15.png (Craftsman).
 class RegisterScreen extends StatefulWidget {
@@ -38,9 +35,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _confirm = TextEditingController();
   bool _obscure = true;
   bool _isLoading = false;
+  EgyptGovernorate _selectedGovernorate = EgyptGovernorates.all.first;
 
   AuthRepository get _repo => widget.repository ?? ApiAuthRepository.instance;
   bool get _isProvider => widget.role == UserRole.provider;
+
+  Future<void> _pickGovernorate() async {
+    final EgyptGovernorate? picked = await EgyptGovernorates.showPicker(
+      context,
+      selectedName: _selectedGovernorate.nameEn,
+    );
+    if (picked != null && mounted) {
+      setState(() => _selectedGovernorate = picked);
+    }
+  }
 
   @override
   void dispose() {
@@ -73,29 +81,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final AuthRepository repo = _repo;
       if (repo is ApiAuthRepository) {
         final RegisterResult res = await repo.registerWithOtp(req);
-        if (res.autoVerifiedUser != null) {
-          final AppUser activeUser = res.autoVerifiedUser!;
-          AccountController.instance.syncFromUser(activeUser);
-          unawaited(AccountController.instance.loadFromBackend());
-          if (activeUser.role == UserRole.customer) {
-            unawaited(BookingsController.instance.load());
-          }
-          unawaited(ChatController.instance.loadThreads());
-          if (!mounted) return;
-          Navigator.of(context).pushNamedAndRemoveUntil(
-            activeUser.role == UserRole.provider
-                ? AppRoutes.chooseCraft
-                : AppRoutes.home,
-            (Route<dynamic> _) => false,
-          );
-          return;
-        }
         otpTarget = res.otpTarget;
         registeredRole = res.role;
       } else {
         final AppUser user = await repo.register(req);
         AccountController.instance.syncFromUser(user);
       }
+      AccountController.instance
+          .setCurrentLocation(_selectedGovernorate.toPickedLocation());
       if (!mounted) return;
       Navigator.of(context).pushNamed(
         AppRoutes.otpVerification,
@@ -106,9 +99,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         },
       );
     } on AuthException catch (e) {
+      AccountController.instance
+          .setCurrentLocation(_selectedGovernorate.toPickedLocation());
       if (!mounted) return;
       showMessage(context, e.message, isError: true);
     } catch (e) {
+      AccountController.instance
+          .setCurrentLocation(_selectedGovernorate.toPickedLocation());
       if (!mounted) return;
       showMessage(context, e.toString(), isError: true);
     } finally {
@@ -179,6 +176,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hint: AppL10n.tr('Enter your email'),
                     keyboardType: TextInputType.emailAddress,
                     validator: Validators.email,
+                  ),
+                  const SizedBox(height: 14),
+                  _RegLabel(AppL10n.pick('Governorate', 'المحافظة')),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    onTap: _pickGovernorate,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 15,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              _selectedGovernorate.localizedName,
+                              style: const TextStyle(
+                                color: Color(0xFF0F2A23),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Color(0xFF64748B),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   _RegLabel(AppL10n.tr('Password')),

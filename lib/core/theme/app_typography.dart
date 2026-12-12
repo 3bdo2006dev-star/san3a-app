@@ -6,7 +6,16 @@ abstract final class AppTypography {
     required Color primary,
     required Color secondary,
   }) {
-    final TextTheme base = ThemeData.light().textTheme;
+    final TextTheme base = ThemeData.light().textTheme.apply(
+          fontFamily: 'Cairo',
+          fontFamilyFallback: const <String>[
+            'Cairo',
+            'Tajawal',
+            'Segoe UI',
+            'Arial',
+            'sans-serif',
+          ],
+        );
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(
         fontSize: 40,

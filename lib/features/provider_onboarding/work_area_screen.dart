@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/location/egypt_governorates.dart';
+import '../../core/location/picked_location.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/feedback_helper.dart';
 import '../../core/widgets/san3a_background.dart';
 import '../../data/repositories/provider_repository.dart';
+import '../../state/account_controller.dart';
 
-/// Route: AppRoutes.workArea ('/provider/work-area') — matches Frame-10.png.
+/// Route: AppRoutes.workArea ('/provider/work-area') — Governorate & Coverage Radius.
 class WorkAreaScreen extends StatefulWidget {
   const WorkAreaScreen({
     super.key,
@@ -23,21 +26,68 @@ class WorkAreaScreen extends StatefulWidget {
 class _WorkAreaScreenState extends State<WorkAreaScreen> {
   double _radiusKm = 10;
   bool _saving = false;
+  late EgyptGovernorate _selectedGovernorate;
+  final TextEditingController _areaCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final PickedLocation? saved = AccountController.instance.currentLocation;
+    if (saved != null) {
+      _selectedGovernorate = EgyptGovernorates.findByName(saved.city);
+      if (saved.area.isNotEmpty && saved.area != saved.city) {
+        _areaCtrl.text = saved.area;
+      }
+      if (saved.radiusKm != null) {
+        _radiusKm = saved.radiusKm!.toDouble().clamp(3, 25);
+      }
+    } else {
+      _selectedGovernorate = EgyptGovernorates.findByName('Beheira');
+    }
+  }
+
+  @override
+  void dispose() {
+    _areaCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickGovernorate() async {
+    final EgyptGovernorate? picked = await EgyptGovernorates.showPicker(
+      context,
+      selectedName: _selectedGovernorate.nameEn,
+    );
+    if (picked != null && mounted) {
+      setState(() => _selectedGovernorate = picked);
+    }
+  }
 
   Future<void> _confirmArea() async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
+      final int radius = _radiusKm.round();
+      final String areaName = _areaCtrl.text.trim().isNotEmpty
+          ? _areaCtrl.text.trim()
+          : _selectedGovernorate.nameEn;
+
       await ApiProviderRepository.instance.saveWorkArea(
-        city: 'El-Mahmoudeya',
-        area: 'Beheira',
-        lat: 31.184512,
-        lng: 30.521044,
-        radiusKm: _radiusKm.roundToDouble(),
+        city: _selectedGovernorate.nameEn,
+        area: areaName,
+        lat: _selectedGovernorate.lat,
+        lng: _selectedGovernorate.lng,
+        radiusKm: radius.toDouble(),
       );
+
+      final PickedLocation updated = _selectedGovernorate.toPickedLocation(
+        areaDetail: _areaCtrl.text.trim(),
+        radiusKm: radius,
+      );
+      AccountController.instance.setCurrentLocation(updated);
+
       if (!mounted) return;
       if (widget.isFromProfile) {
-        Navigator.of(context).pop(_radiusKm.round());
+        Navigator.of(context).pop(updated);
       } else {
         Navigator.of(context).pushNamed(AppRoutes.identityVerification);
       }
@@ -52,153 +102,189 @@ class _WorkAreaScreenState extends State<WorkAreaScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.forest,
-      body: Column(
-        children: <Widget>[
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 16, 10),
-              child: Row(
-                children: <Widget>[
-                  const San3aBackButton(),
-                  Expanded(
-                    child: Text(
-                      AppL10n.tr('Work Area'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 40),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                CustomPaint(painter: _WorkAreaMapPainter(_radiusKm)),
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.22),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.location_on_rounded,
-                          color: AppColors.primary,
-                          size: 40,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 20,
-                  end: 18,
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF06281D),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.emeraldBorder),
-                    ),
-                    child: const Icon(
-                      Icons.my_location_rounded,
-                      color: AppColors.primary,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              22,
-              14,
-              22,
-              MediaQuery.paddingOf(context).bottom + 18,
-            ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF062C1F),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
+      body: San3aBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Center(
+                Row(
+                  children: <Widget>[
+                    const San3aBackButton(),
+                    Expanded(
+                      child: Text(
+                        AppL10n.tr('Work Area'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 40),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  AppL10n.pick(
+                    'Select Your Governorate',
+                    'اختر محافظتك',
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  AppL10n.pick(
+                    'Choose the Egyptian governorate where you provide services.',
+                    'اختر المحافظة التي تقدم فيها خدماتك.',
+                  ),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    fontSize: 13.5,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                InkWell(
+                  onTap: _pickGovernorate,
+                  borderRadius: BorderRadius.circular(16),
                   child: Container(
-                    width: 40,
-                    height: 4,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 18,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1F4E3D),
-                      borderRadius: BorderRadius.circular(4),
+                      color: const Color(0xFF062C1F),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.location_city_rounded,
+                          color: AppColors.primary,
+                          size: 26,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                AppL10n.pick('Governorate', 'المحافظة'),
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.6),
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _selectedGovernorate.localizedName,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: AppColors.primary,
+                          size: 28,
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppL10n.pick('Center Location', 'الموقع المركزي'),
+                  AppL10n.pick(
+                    'District / Area (optional)',
+                    'المركز / المنطقة (اختياري)',
+                  ),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  AppL10n.tr('El-Mahmoudeya, Beheira'),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 18),
-                Text.rich(
-                  TextSpan(
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _areaCtrl,
+                  style: const TextStyle(color: Color(0xFF0F2A23)),
+                  decoration: InputDecoration(
+                    hintText: AppL10n.pick(
+                      'e.g. Maadi, El-Mahmoudeya, Smouha...',
+                      'مثال: المعادي، المحمودية، سموحة...',
                     ),
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: AppL10n.pick('Coverage Radius: ', 'نطاق التغطية: '),
-                      ),
-                      TextSpan(
-                        text: AppL10n.pick(
-                          '${_radiusKm.round()} km',
-                          '${_radiusKm.round()} كم',
+                    hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF062C1F),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.emeraldBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text.rich(
+                        TextSpan(
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          children: <InlineSpan>[
+                            TextSpan(
+                              text: AppL10n.pick(
+                                'Coverage Radius: ',
+                                'نطاق التغطية: ',
+                              ),
+                            ),
+                            TextSpan(
+                              text: AppL10n.pick(
+                                '${_radiusKm.round()} km',
+                                '${_radiusKm.round()} كم',
+                              ),
+                              style: const TextStyle(color: AppColors.primary),
+                            ),
+                          ],
                         ),
-                        style: const TextStyle(color: AppColors.primary),
+                      ),
+                      Slider(
+                        value: _radiusKm,
+                        min: 3,
+                        max: 25,
+                        activeColor: AppColors.primary,
+                        inactiveColor: const Color(0xFF163A2E),
+                        thumbColor: Colors.white,
+                        onChanged: (double v) => setState(() => _radiusKm = v),
                       ),
                     ],
                   ),
                 ),
-                Slider(
-                  value: _radiusKm,
-                  min: 3,
-                  max: 25,
-                  activeColor: AppColors.primary,
-                  inactiveColor: const Color(0xFF163A2E),
-                  thumbColor: Colors.white,
-                  onChanged: (double v) => setState(() => _radiusKm = v),
-                ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 28),
                 SizedBox(
                   width: double.infinity,
                   height: 52,
@@ -233,60 +319,8 @@ class _WorkAreaScreenState extends State<WorkAreaScreen> {
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _WorkAreaMapPainter extends CustomPainter {
-  const _WorkAreaMapPainter(this.radiusKm);
-
-  final double radiusKm;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFF0A4B35),
-    );
-    final Paint road = Paint()
-      ..color = const Color(0xFF04261B)
-      ..strokeWidth = 7;
-    canvas.drawLine(
-      Offset(size.width * 0.42, 0),
-      Offset(size.width * 0.56, size.height),
-      road,
-    );
-    canvas.drawLine(
-      Offset(0, size.height * 0.30),
-      Offset(size.width, size.height * 0.16),
-      road,
-    );
-    canvas.drawLine(
-      Offset(0, size.height * 0.68),
-      Offset(size.width, size.height * 0.54),
-      road,
-    );
-
-    final double circleR = 70 + radiusKm * 4.5;
-    final Offset center = Offset(size.width / 2, size.height / 2);
-    canvas.drawCircle(
-      center,
-      circleR,
-      Paint()..color = AppColors.primary.withValues(alpha: 0.12),
-    );
-    canvas.drawCircle(
-      center,
-      circleR,
-      Paint()
-        ..color = AppColors.primary.withValues(alpha: 0.6)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _WorkAreaMapPainter oldDelegate) =>
-      oldDelegate.radiusKm != radiusKm;
 }

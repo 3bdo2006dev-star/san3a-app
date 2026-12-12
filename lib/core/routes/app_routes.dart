@@ -1,6 +1,7 @@
 /// Central route name constants across all SAN3A features.
 abstract final class AppRoutes {
   static const String splash = '/';
+  static const String appLanguage = '/language';
   static const String onboarding = '/onboarding';
   static const String roleSelection = '/role-selection';
   static const String welcomeAuth = '/welcome-auth';
@@ -22,6 +23,7 @@ abstract final class AppRoutes {
   static const String selectVerifiedJobs = '/provider/verified-jobs';
   static const String securityIdStatus = '/provider/security-status';
   static const String updateDocument = '/provider/update-document';
+  static const String adminDashboard = '/admin/dashboard';
   static const String home = '/home';
 
   // Discovery & Search
@@ -44,9 +46,8 @@ abstract final class AppRoutes {
   static const String invoiceSummary = '/invoice';
   static const String inspectionReport = '/booking/inspection';
 
-  // Chat & Call
+  // Chat
   static const String chatRoom = '/chat/room';
-  static const String voiceCall = '/chat/call';
 
   // Account & Settings
   static const String profile = '/profile';

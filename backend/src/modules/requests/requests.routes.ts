@@ -98,7 +98,14 @@ export function createRequestsRouter(
             `INSERT INTO booking (seq_id, se_id, u_id, sr_id, ad_id, bo_scheduled_at, bo_status)
              VALUES ($1, $2, $3, $4, $5, $6, 'pending')
              RETURNING *`,
-            [createdReq.seq_id, d.se_id, req.user!.sub, d.sr_id, d.ad_id, scheduledAt]
+            [
+              createdReq.seq_id,
+              d.se_id,
+              req.user!.sub,
+              d.sr_id,
+              d.ad_id,
+              scheduledAt,
+            ]
           );
           createdBooking = boInsert.rows[0];
 
@@ -223,26 +230,53 @@ export function createRequestsRouter(
 
       if (tab === 'pending') {
         const declined = await redis.sMembers(`provider:declined:${srId}`);
-        const { rows } = await db.query(
-          `SELECT sr.seq_id, sr.se_id, sr.seq_description, sr.seq_scheduled_date, sr.seq_time_from,
-                  sr.seq_budget_min, sr.seq_budget_max, sr.seq_status, sr.seq_created_at,
-                  s.se_name, a.ad_city, a.ad_area, u.u_f_name, u.u_l_name
-           FROM service_requests sr
-           JOIN services s ON s.se_id = sr.se_id
-           JOIN addresses a ON a.ad_id = sr.ad_id
-           JOIN users u ON u.u_id = sr.u_id
-           JOIN provider_services ps ON ps.se_id = sr.se_id AND ps.sr_id = $1 AND ps.prs_is_active = TRUE
-           WHERE sr.seq_status = 'open'
-             AND NOT (sr.seq_id::text = ANY($2::text[]))
-           ORDER BY sr.seq_created_at DESC
-           LIMIT $3 OFFSET $4`,
-          [srId, declined, limit, offset]
+        const [directRes, openRes] = await Promise.all([
+          db.query(
+            `SELECT b.bo_id, b.seq_id, b.se_id, b.bo_status,
+                    COALESCE(sr.seq_budget_max, sr.seq_budget_min, s.se_base_price) AS bo_total_amount,
+                    b.bo_scheduled_at, b.bo_created_at AS sort_at,
+                    COALESCE(sr.seq_description, s.se_name) AS seq_description,
+                    sr.seq_scheduled_date, sr.seq_time_from,
+                    COALESCE(sr.seq_budget_min, s.se_base_price) AS seq_budget_min,
+                    COALESCE(sr.seq_budget_max, s.se_base_price) AS seq_budget_max,
+                    'pending' AS seq_status,
+                    s.se_name, a.ad_city, a.ad_area, a.ad_address_line, u.u_f_name, u.u_l_name
+             FROM booking b
+             JOIN services s ON s.se_id = b.se_id
+             JOIN addresses a ON a.ad_id = b.ad_id
+             JOIN users u ON u.u_id = b.u_id
+             LEFT JOIN service_requests sr ON sr.seq_id = b.seq_id
+             WHERE b.sr_id = $1 AND b.bo_status = 'pending'
+             ORDER BY b.bo_created_at DESC
+             LIMIT $2 OFFSET $3`,
+            [srId, limit, offset]
+          ),
+          db.query(
+            `SELECT NULL::bigint AS bo_id, sr.seq_id, sr.se_id, 'open' AS bo_status,
+                    sr.seq_budget_max AS bo_total_amount,
+                    NULL::timestamptz AS bo_scheduled_at, sr.seq_created_at AS sort_at,
+                    sr.seq_description, sr.seq_scheduled_date, sr.seq_time_from,
+                    sr.seq_budget_min, sr.seq_budget_max, sr.seq_status,
+                    s.se_name, a.ad_city, a.ad_area, a.ad_address_line, u.u_f_name, u.u_l_name
+             FROM service_requests sr
+             JOIN services s ON s.se_id = sr.se_id
+             JOIN addresses a ON a.ad_id = sr.ad_id
+             JOIN users u ON u.u_id = sr.u_id
+             WHERE sr.seq_status = 'open'
+               AND NOT (sr.seq_id::text = ANY($1::text[]))
+             ORDER BY sr.seq_created_at DESC
+             LIMIT $2 OFFSET $3`,
+            [declined, limit, offset]
+          ),
+        ]);
+        const rows = [...directRes.rows, ...openRes.rows].sort(
+          (a, b) => new Date(b.sort_at).getTime() - new Date(a.sort_at).getTime()
         );
         sendSuccess(res, rows, 'Pending requests retrieved', 200, buildPaginationMeta(page, limit, rows.length));
         return;
       }
 
-      const statusFilter = tab === 'completed' ? ['completed'] : ['pending', 'accepted', 'en_route', 'arrived', 'in_progress'];
+      const statusFilter = tab === 'completed' ? ['completed'] : ['accepted', 'en_route', 'arrived', 'in_progress'];
       const { rows } = await db.query(
         `SELECT b.*, s.se_name, a.ad_city, a.ad_area, a.ad_address_line, u.u_f_name, u.u_l_name, u.u_phone
          FROM booking b

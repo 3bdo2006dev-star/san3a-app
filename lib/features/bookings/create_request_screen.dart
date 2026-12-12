@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/location/picked_location.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/feedback_helper.dart';
@@ -36,6 +37,11 @@ class CreateRequestScreen extends StatefulWidget {
 class _CreateRequestScreenState extends State<CreateRequestScreen> {
   final TextEditingController _details = TextEditingController();
   String _location = 'El-Mahmoudeya, Beheira';
+  String _addressLine = 'El-Mahmoudeya, Beheira';
+  String _area = 'El-Mahmoudeya';
+  String _city = 'Beheira';
+  double? _lat;
+  double? _lng;
   int? _selectedAdId;
   int _selectedDateIdx = 0;
   int _selectedTimeIdx = 1;
@@ -71,12 +77,29 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
       } catch (_) {}
     }
     if (!mounted) return;
-    final List<SavedAddress> addrs = AccountController.instance.addresses;
-    if (addrs.isNotEmpty) {
+    final PickedLocation? cached = AccountController.instance.currentLocation;
+    if (cached != null) {
       setState(() {
-        _selectedAdId = addrs.first.adId;
-        _location = addrs.first.displaySummary;
+        _location = cached.formattedAddress;
+        _addressLine = cached.addressLine;
+        _area = cached.area;
+        _city = cached.city;
+        _lat = cached.latitude;
+        _lng = cached.longitude;
       });
+    } else {
+      final List<SavedAddress> addrs = AccountController.instance.addresses;
+      if (addrs.isNotEmpty) {
+        setState(() {
+          _selectedAdId = addrs.first.adId;
+          _location = addrs.first.displaySummary;
+          _addressLine = addrs.first.addressLine;
+          _area = addrs.first.area;
+          _city = addrs.first.city;
+          _lat = addrs.first.latitude;
+          _lng = addrs.first.longitude;
+        });
+      }
     }
     if (widget.initialFee == 250) {
       try {
@@ -106,9 +129,23 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
       AppRoutes.myLocation,
       arguments: _location,
     );
-    if (picked is String && picked.trim().isNotEmpty && mounted) {
+    if (!mounted) return;
+    if (picked is PickedLocation) {
+      AccountController.instance.setCurrentLocation(picked);
+      setState(() {
+        _location = picked.formattedAddress;
+        _addressLine = picked.addressLine;
+        _area = picked.area;
+        _city = picked.city;
+        _lat = picked.latitude;
+        _lng = picked.longitude;
+        _selectedAdId = null;
+      });
+    } else if (picked is String && picked.trim().isNotEmpty) {
       setState(() {
         _location = picked.trim();
+        _addressLine = picked.trim();
+        _area = picked.trim();
         _selectedAdId = null;
       });
     }
@@ -163,9 +200,11 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
         final SavedAddress createdAddr =
             await AccountController.instance.addAddressRemote(
           label: 'Home',
-          addressLine: _location,
-          area: _location,
-          city: 'Beheira',
+          addressLine: _addressLine,
+          area: _area,
+          city: _city,
+          lat: _lat,
+          lng: _lng,
         );
         adId = createdAddr.adId;
       }

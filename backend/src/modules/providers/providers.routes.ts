@@ -78,21 +78,27 @@ export function createProvidersRouter(
       if (spRes.rows.length === 0) return next(Errors.notFound('PROVIDER_NOT_FOUND', 'Provider profile not found'));
 
       const earningsRes = await db.query<{ today_earnings: string; completed_jobs_today: string }>(
-        `SELECT COALESCE(SUM(p.pay_amount), 0)::text AS today_earnings,
+        `SELECT COALESCE(SUM(COALESCE(p.pay_amount, sr.seq_budget_max, sr.seq_budget_min, s.se_base_price, 0)), 0)::text AS today_earnings,
                 COUNT(DISTINCT b.bo_id)::text AS completed_jobs_today
          FROM booking b
          LEFT JOIN payment p ON p.bo_id = b.bo_id AND p.pay_payment_status = 'paid'
-           AND p.pay_paid_at >= DATE_TRUNC('day', NOW())
+         LEFT JOIN service_requests sr ON sr.seq_id = b.seq_id
+         LEFT JOIN services s ON s.se_id = b.se_id
          WHERE b.sr_id = $1 AND b.bo_status = 'completed'
            AND b.bo_updated_at >= DATE_TRUNC('day', NOW())`,
         [srId]
       );
 
       const scheduleRes = await db.query(
-        `SELECT b.bo_id, b.bo_scheduled_at, b.bo_status, s.se_name, u.u_f_name, u.u_l_name
+        `SELECT b.bo_id, b.seq_id, b.bo_scheduled_at, b.bo_status,
+                COALESCE(sr.seq_budget_max, sr.seq_budget_min, s.se_base_price) AS bo_total_amount,
+                s.se_name, u.u_f_name, u.u_l_name,
+                a.ad_city, a.ad_area, a.ad_address_line, sr.seq_description
          FROM booking b
          JOIN services s ON s.se_id = b.se_id
          JOIN users u ON u.u_id = b.u_id
+         LEFT JOIN addresses a ON a.ad_id = b.ad_id
+         LEFT JOIN service_requests sr ON sr.seq_id = b.seq_id
          WHERE b.sr_id = $1 AND b.bo_status IN ('accepted', 'en_route', 'arrived', 'in_progress')
          ORDER BY b.bo_scheduled_at ASC NULLS LAST
          LIMIT 5`,
@@ -102,6 +108,7 @@ export function createProvidersRouter(
       const workArea = await redis.hGetAll(`provider:work_area:${srId}`);
       sendSuccess(res, {
         ...spRes.rows[0],
+        is_verified: spRes.rows[0].sr_verification_status === 'approved',
         today_earnings: Number(earningsRes.rows[0]?.today_earnings ?? 0),
         completed_jobs_today: Number(earningsRes.rows[0]?.completed_jobs_today ?? 0),
         work_area: Object.keys(workArea).length > 0 ? workArea : null,

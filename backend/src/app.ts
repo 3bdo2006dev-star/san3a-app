@@ -75,14 +75,6 @@ export function createApp(deps: AppDeps = {}): { app: Express; chatService: Chat
     });
   });
 
-  app.get('/', (_req, res) =>
-    res.json({
-      success: true,
-      service: 'San3a (صنعة) Backend & AI',
-      docs: '/api/docs',
-      api_base: '/api/v1',
-    })
-  );
   app.get('/api/docs.json', (_req, res) => res.json(openApiSpec));
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/location/egypt_governorates.dart';
 import '../../core/utils/feedback_helper.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -37,6 +38,8 @@ class AddressesScreen extends StatelessWidget {
         addressLine: address.addressLine,
         area: address.area,
         city: address.city,
+        lat: address.latitude,
+        lng: address.longitude,
       );
     } catch (e) {
       if (context.mounted) showMessage(context, e.toString(), isError: true);
@@ -131,20 +134,29 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _line = TextEditingController();
   final TextEditingController _area = TextEditingController();
-  final TextEditingController _city = TextEditingController();
+  EgyptGovernorate _governorate = EgyptGovernorates.all.first;
   String _label = 'Home';
 
   @override
   void dispose() {
     _line.dispose();
     _area.dispose();
-    _city.dispose();
     super.dispose();
   }
 
   String? _required(String? v) => (v == null || v.trim().isEmpty)
       ? AppL10n.tr('This field is required')
       : null;
+
+  Future<void> _pickGovernorate() async {
+    final EgyptGovernorate? picked = await EgyptGovernorates.showPicker(
+      context,
+      selectedName: _governorate.nameEn,
+    );
+    if (picked != null && mounted) {
+      setState(() => _governorate = picked);
+    }
+  }
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
@@ -154,7 +166,9 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
         label: _label,
         addressLine: _line.text.trim(),
         area: _area.text.trim(),
-        city: _city.text.trim(),
+        city: _governorate.nameEn,
+        latitude: _governorate.lat,
+        longitude: _governorate.lng,
       ),
     );
   }
@@ -215,12 +229,17 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
                 validator: _required,
               ),
               const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                controller: _city,
-                label: AppL10n.pick('City', 'المدينة'),
-                textInputAction: TextInputAction.done,
-                validator: _required,
-                onFieldSubmitted: (_) => _save(),
+              InkWell(
+                onTap: _pickGovernorate,
+                borderRadius: BorderRadius.circular(12),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: AppL10n.pick('Governorate', 'المحافظة'),
+                    border: const OutlineInputBorder(),
+                    suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  ),
+                  child: Text(_governorate.localizedName),
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               AppButton(

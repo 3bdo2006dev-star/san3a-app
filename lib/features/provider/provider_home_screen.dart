@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/location/egypt_governorates.dart';
+import '../../core/location/picked_location.dart';
 import '../../core/network/realtime_service.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -26,6 +28,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
   int _completedJobsToday = 0;
   double _avgRating = 4.9;
   String _verificationStatus = 'pending';
+  bool _isVerified = false;
   List<Map<String, dynamic>> _pendingRequests = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> _todaySchedule = <Map<String, dynamic>>[];
   bool _loading = true;
@@ -36,12 +39,14 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
     _loadDashboard();
     RealtimeService.instance.addRequestNewListener(_onRealtimeEvent);
     RealtimeService.instance.addBookingStatusListener(_onRealtimeEvent);
+    RealtimeService.instance.addNotificationNewListener(_onRealtimeEvent);
   }
 
   @override
   void dispose() {
     RealtimeService.instance.removeRequestNewListener(_onRealtimeEvent);
     RealtimeService.instance.removeBookingStatusListener(_onRealtimeEvent);
+    RealtimeService.instance.removeNotificationNewListener(_onRealtimeEvent);
     super.dispose();
   }
 
@@ -70,7 +75,11 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
       setState(() {
         _isOnline = (dash['sr_is_online'] as bool?) ?? false;
         _verificationStatus =
-            (dash['sr_verification_status'] as String?) ?? 'pending';
+            (dash['sr_verification_status'] as String? ?? 'pending')
+                .trim()
+                .toLowerCase();
+        _isVerified = (dash['is_verified'] as bool?) ??
+            (_verificationStatus == 'approved');
         _todayEarnings =
             double.tryParse((dash['today_earnings'] ?? '0').toString()) ?? 0;
         _completedJobsToday =
@@ -108,13 +117,22 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
     }
   }
 
-  Future<void> _declineTopRequest(int seqId) async {
+  Future<void> _declineTopRequest(Map<String, dynamic> req) async {
+    final int? boId = (req['bo_id'] as num?)?.toInt();
+    final int? seqId = (req['seq_id'] as num?)?.toInt();
     try {
-      await ApiProviderRepository.instance.declineRequest(seqId);
+      if (boId != null) {
+        await ApiProviderRepository.instance
+            .updateBookingStatus(boId, status: 'cancelled');
+      } else if (seqId != null) {
+        await ApiProviderRepository.instance.declineRequest(seqId);
+      }
       if (!mounted) return;
       setState(() {
         _pendingRequests.removeWhere(
-          (Map<String, dynamic> r) => (r['seq_id'] as num?)?.toInt() == seqId,
+          (Map<String, dynamic> r) =>
+              (boId != null && (r['bo_id'] as num?)?.toInt() == boId) ||
+              (seqId != null && (r['seq_id'] as num?)?.toInt() == seqId),
         );
       });
     } catch (e) {
@@ -122,17 +140,27 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
     }
   }
 
-  Future<void> _acceptTopRequest(int seqId) async {
+  Future<void> _acceptTopRequest(Map<String, dynamic> req) async {
+    final int? boId = (req['bo_id'] as num?)?.toInt();
+    final int? seqId = (req['seq_id'] as num?)?.toInt();
     try {
-      final Map<String, dynamic> res =
-          await ApiProviderRepository.instance.acceptRequest(seqId);
+      Map<String, dynamic>? booking;
+      if (boId != null) {
+        await ApiProviderRepository.instance
+            .updateBookingStatus(boId, status: 'accepted');
+        booking = <String, dynamic>{...req, 'bo_status': 'accepted'};
+      } else if (seqId != null) {
+        final Map<String, dynamic> res =
+            await ApiProviderRepository.instance.acceptRequest(seqId);
+        booking = res['booking'] is Map
+            ? Map<String, dynamic>.from(res['booking'] as Map)
+            : null;
+      }
       if (!mounted) return;
-      final Map<String, dynamic>? booking = res['booking'] is Map
-          ? Map<String, dynamic>.from(res['booking'] as Map)
-          : null;
       await _loadDashboard();
       if (!mounted) return;
-      Navigator.of(context).pushNamed(AppRoutes.activeJob, arguments: booking);
+      await Navigator.of(context).pushNamed(AppRoutes.activeJob, arguments: booking);
+      if (mounted) await _loadDashboard();
     } catch (e) {
       if (mounted) showMessage(context, e.toString(), isError: true);
     }
@@ -304,7 +332,11 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                     ),
                   ],
                 ),
-                if (_verificationStatus != 'approved') ...<Widget>[
+                if (!_loading &&
+                    !_isVerified &&
+                    _verificationStatus != 'approved' &&
+                    (account.profile.srVerificationStatus?.toLowerCase() !=
+                        'approved')) ...<Widget>[
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -395,12 +427,18 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                 // Coverage bar
                 GestureDetector(
                   onTap: () async {
-                    final Object? km = await Navigator.of(context).pushNamed(
+                    final Object? res = await Navigator.of(context).pushNamed(
                       AppRoutes.workArea,
                       arguments: true,
                     );
-                    if (km is int && mounted) {
-                      setState(() => _coverageKm = km);
+                    if (!mounted) return;
+                    if (res is PickedLocation) {
+                      setState(() {
+                        _coverageKm = res.radiusKm ?? _coverageKm;
+                        _city = res.shortLabel;
+                      });
+                    } else if (res is int) {
+                      setState(() => _coverageKm = res);
                     }
                   },
                   child: Container(
@@ -423,7 +461,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            _city,
+                            EgyptGovernorates.findByName(_city).localizedName,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14.5,
@@ -486,6 +524,22 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                       child: CircularProgressIndicator(color: Colors.white),
                     ),
                   )
+                else if (topReq != null)
+                  _TopPendingRequestCard(
+                    request: topReq,
+                    onOpenDetails: () async {
+                      await Navigator.of(context).pushNamed(
+                        AppRoutes.activeJob,
+                        arguments: <String, dynamic>{
+                          ...topReq,
+                          'bo_status': 'pending',
+                        },
+                      );
+                      if (mounted) await _loadDashboard();
+                    },
+                    onDecline: () => _declineTopRequest(topReq),
+                    onAccept: () => _acceptTopRequest(topReq),
+                  )
                 else if (!_isOnline)
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -530,22 +584,6 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                         ),
                       ],
                     ),
-                  )
-                else if (topReq != null)
-                  _TopPendingRequestCard(
-                    request: topReq,
-                    onOpenDetails: () => Navigator.of(context).pushNamed(
-                      AppRoutes.reviewRequest,
-                      arguments: topReq,
-                    ),
-                    onDecline: () {
-                      final int? seqId = (topReq['seq_id'] as num?)?.toInt();
-                      if (seqId != null) _declineTopRequest(seqId);
-                    },
-                    onAccept: () {
-                      final int? seqId = (topReq['seq_id'] as num?)?.toInt();
-                      if (seqId != null) _acceptTopRequest(seqId);
-                    },
                   )
                 else
                   Container(
@@ -594,10 +632,13 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                   )
                 else
                   GestureDetector(
-                    onTap: () => Navigator.of(context).pushNamed(
-                      AppRoutes.activeJob,
-                      arguments: nextSched,
-                    ),
+                    onTap: () async {
+                      await Navigator.of(context).pushNamed(
+                        AppRoutes.activeJob,
+                        arguments: nextSched,
+                      );
+                      if (mounted) await _loadDashboard();
+                    },
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -623,7 +664,10 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  (nextSched['se_name'] as String?) ?? 'Service',
+                                  AppL10n.tr(
+                                    (nextSched['se_name'] as String?) ??
+                                        'Service',
+                                  ),
                                   style: const TextStyle(
                                     color: Colors.white70,
                                     fontSize: 13.5,
@@ -631,9 +675,10 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  (nextSched['bo_status'] as String? ??
-                                          'accepted')
-                                      .toUpperCase(),
+                                  AppL10n.tr(
+                                    (nextSched['bo_status'] as String? ??
+                                        'accepted'),
+                                  ).toUpperCase(),
                                   style: const TextStyle(
                                     color: AppColors.primary,
                                     fontSize: 12.5,
@@ -680,9 +725,18 @@ class _TopPendingRequestCard extends StatelessWidget {
     final String l = rawL == '-' ? '' : rawL;
     final String client = '$f $l'.trim();
     final String initial = client.isNotEmpty ? client[0].toUpperCase() : 'C';
-    final String area = (request['ad_area'] as String?) ??
-        (request['ad_city'] as String?) ??
-        'Nearby';
+    final String serviceName =
+        (request['se_name'] as String?) ?? 'Service';
+    final String rawCity =
+        (request['ad_city'] as String?) ?? (request['ad_area'] as String?) ?? '';
+    final String governorate = rawCity.isNotEmpty
+        ? EgyptGovernorates.findByName(rawCity).localizedName
+        : AppL10n.pick('Cairo', 'القاهرة');
+    final double budget = double.tryParse(
+          (request['seq_budget_max'] ?? request['seq_budget_min'] ?? '250')
+              .toString(),
+        ) ??
+        250;
     final String desc =
         (request['seq_description'] as String?) ?? 'Service request';
 
@@ -717,7 +771,7 @@ class _TopPendingRequestCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        client.isNotEmpty ? client : 'Client',
+                        client.isNotEmpty ? client : AppL10n.pick('Client', 'العميل'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -725,13 +779,31 @@ class _TopPendingRequestCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        area,
+                        '${AppL10n.tr(serviceName)} • $governorate',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.7),
+                          color: Colors.white.withValues(alpha: 0.72),
                           fontSize: 12.5,
                         ),
                       ),
                     ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    AppL10n.egpAmount(budget.round()),
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],

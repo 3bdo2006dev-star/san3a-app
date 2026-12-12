@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_logo.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
@@ -52,17 +52,9 @@ class HomeHeader extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  ClipOval(
-                    child: Image.asset(
-                      AppAssets.san3aLogo,
-                      width: AppSizes.logoHeader,
-                      height: AppSizes.logoHeader,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const CircleAvatar(
-                        radius: AppSizes.logoHeader / 2,
-                        child: Icon(Icons.handyman),
-                      ),
-                    ),
+                  const San3aLogo(
+                    size: AppSizes.logoHeader,
+                    circular: true,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

@@ -59,10 +59,14 @@ class _SplashScreenState extends State<SplashScreen>
       }
       unawaited(ChatController.instance.loadThreads());
       Navigator.of(context).pushReplacementNamed(
-        user.role == UserRole.provider ? AppRoutes.providerHome : AppRoutes.home,
+        user.role == UserRole.admin
+            ? AppRoutes.adminDashboard
+            : (user.role == UserRole.provider
+                ? AppRoutes.providerHome
+                : AppRoutes.home),
       );
     } else {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+      Navigator.of(context).pushReplacementNamed(AppRoutes.appLanguage);
     }
   }
 

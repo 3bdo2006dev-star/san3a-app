@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/network/api_client.dart';
 
@@ -60,14 +63,35 @@ class ApiProviderRepository {
 
   Future<Map<String, dynamic>> uploadDocument({
     required String docType,
-    required String filePath,
+    XFile? file,
+    Uint8List? bytes,
+    String? filename,
+    String? filePath,
     String? docNum,
     bool isUpdate = false,
   }) async {
+    final MultipartFile multipart;
+    if (file != null) {
+      final Uint8List data = await file.readAsBytes();
+      multipart = MultipartFile.fromBytes(
+        data,
+        filename: file.name.isNotEmpty ? file.name : '$docType.jpg',
+      );
+    } else if (bytes != null) {
+      multipart = MultipartFile.fromBytes(
+        bytes,
+        filename: filename ?? '$docType.jpg',
+      );
+    } else if (filePath != null && filePath.isNotEmpty) {
+      multipart = await MultipartFile.fromFile(filePath);
+    } else {
+      throw ArgumentError('Either file, bytes, or filePath must be provided');
+    }
+
     final FormData formData = FormData.fromMap(<String, dynamic>{
       'pd_doc_type': docType,
       if (docNum != null && docNum.isNotEmpty) 'pd_doc_num': docNum,
-      'file': await MultipartFile.fromFile(filePath),
+      'file': multipart,
     });
     final res = await _api.postMultipart(
       isUpdate ? '/provider/documents/update' : '/provider/documents',

@@ -1,5 +1,5 @@
-/// The two roles that can register in SAN3A.
-enum UserRole { customer, provider }
+/// The user roles supported in SAN3A.
+enum UserRole { customer, provider, admin }
 
 class AppUser {
   const AppUser({
@@ -41,7 +41,9 @@ class AppUser {
       fullName: combined.isNotEmpty ? combined : (json['full_name'] as String? ?? ''),
       email: json['u_email'] as String? ?? '',
       phone: json['u_phone'] as String? ?? '',
-      role: roleStr == 'provider' ? UserRole.provider : UserRole.customer,
+      role: roleStr == 'admin'
+          ? UserRole.admin
+          : (roleStr == 'provider' ? UserRole.provider : UserRole.customer),
       isVerified: statusStr == 'active',
       srId: (json['sr_id'] as num?)?.toInt(),
       status: statusStr,
@@ -59,7 +61,9 @@ class AppUser {
       'u_l_name': last,
       'u_email': email.isEmpty ? null : email,
       'u_phone': phone.isEmpty ? null : phone,
-      'u_role': role == UserRole.provider ? 'provider' : 'customer',
+      'u_role': role == UserRole.admin
+          ? 'admin'
+          : (role == UserRole.provider ? 'provider' : 'customer'),
       'u_status': status ?? (isVerified ? 'active' : 'pending_verification'),
       'u_profile_image': profileImage,
       'sr_id': srId,
@@ -74,14 +78,12 @@ class RegisterResult {
     required this.role,
     required this.otpTarget,
     required this.resendAfterSeconds,
-    this.autoVerifiedUser,
   });
 
   final int userId;
   final UserRole role;
   final String otpTarget;
   final int resendAfterSeconds;
-  final AppUser? autoVerifiedUser;
 }
 
 /// Data collected by the Register form (including provider live ID verification).

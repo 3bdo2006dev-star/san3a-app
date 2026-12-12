@@ -58,15 +58,47 @@ class ApiChatRepository implements ChatRepository {
     );
     final Map<String, dynamic> data = ApiClient.extractMap(res);
     final int convId = (data['conv_id'] as num).toInt();
+    final String f = (data['peer_f_name'] as String? ?? '').trim();
+    final String rawL = (data['peer_l_name'] as String? ?? '').trim();
+    final String l = rawL == '-' ? '' : rawL;
+    final String apiPeerName = '$f $l'.trim();
+    final String resolvedName = (peerName != null && peerName.trim().isNotEmpty)
+        ? peerName.trim()
+        : (apiPeerName.isNotEmpty ? apiPeerName : 'SAN3A Chat');
+
     final int idx = _threads.indexWhere((ChatThread t) => t.convId == convId);
-    if (idx != -1) return _threads[idx];
+    if (idx != -1) {
+      final ChatThread existing = _threads[idx];
+      if ((existing.technicianName.startsWith('Booking #') ||
+              existing.technicianName.startsWith('Conversation #')) &&
+          resolvedName != 'SAN3A Chat') {
+        final ChatThread updated = ChatThread(
+          id: existing.id,
+          convId: existing.convId,
+          boId: existing.boId,
+          peerUserId: existing.peerUserId,
+          peerImage: existing.peerImage,
+          technicianId: existing.technicianId,
+          technicianName: resolvedName,
+          profession: profession ?? existing.profession,
+          bookingId: existing.bookingId,
+          unreadCount: existing.unreadCount,
+          messages: existing.messages,
+          serverLastMessage: existing.serverLastMessage,
+          serverLastMessageAt: existing.serverLastMessageAt,
+        );
+        _threads[idx] = updated;
+        return updated;
+      }
+      return existing;
+    }
 
     final ChatThread created = ChatThread(
       id: convId.toString(),
       convId: convId,
       boId: boId,
       technicianId: convId.toString(),
-      technicianName: peerName ?? 'Booking #$boId',
+      technicianName: resolvedName,
       profession: profession ?? 'Booking #$boId',
       bookingId: 'SN-$boId',
       unreadCount: 0,

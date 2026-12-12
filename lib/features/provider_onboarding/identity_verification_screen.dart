@@ -19,21 +19,21 @@ class IdentityVerificationScreen extends StatefulWidget {
 
 class _IdentityVerificationScreenState
     extends State<IdentityVerificationScreen> {
-  String? _frontPath;
-  String? _backPath;
-  String? _selfiePath;
+  XFile? _frontFile;
+  XFile? _backFile;
+  XFile? _selfieFile;
   bool _submitting = false;
 
-  bool get _frontUploaded => _frontPath != null;
-  bool get _backUploaded => _backPath != null;
-  bool get _selfieDone => _selfiePath != null;
+  bool get _frontUploaded => _frontFile != null;
+  bool get _backUploaded => _backFile != null;
+  bool get _selfieDone => _selfieFile != null;
 
   Future<void> _pickFront() async {
     final XFile? file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       imageQuality: 85,
     );
-    if (file != null && mounted) setState(() => _frontPath = file.path);
+    if (file != null && mounted) setState(() => _frontFile = file);
   }
 
   Future<void> _pickBack() async {
@@ -41,27 +41,27 @@ class _IdentityVerificationScreenState
       source: ImageSource.gallery,
       imageQuality: 85,
     );
-    if (file != null && mounted) setState(() => _backPath = file.path);
+    if (file != null && mounted) setState(() => _backFile = file);
   }
 
   Future<void> _openSelfie() async {
     final Object? res = await Navigator.of(context).pushNamed(
       AppRoutes.faceVerification,
     );
-    if (res is String && res.isNotEmpty && mounted) {
-      setState(() => _selfiePath = res);
+    if (res is XFile && mounted) {
+      setState(() => _selfieFile = res);
     } else if (res == true && mounted) {
       final XFile? file = await ImagePicker().pickImage(
         source: ImageSource.camera,
         imageQuality: 85,
       );
-      if (file != null && mounted) setState(() => _selfiePath = file.path);
+      if (file != null && mounted) setState(() => _selfieFile = file);
     }
   }
 
   Future<void> _submitDocuments() async {
     if (_submitting) return;
-    if (_frontPath == null && _backPath == null && _selfiePath == null) {
+    if (_frontFile == null && _backFile == null && _selfieFile == null) {
       showMessage(
         context,
         AppL10n.pick(
@@ -74,22 +74,22 @@ class _IdentityVerificationScreenState
     }
     setState(() => _submitting = true);
     try {
-      if (_frontPath != null) {
+      if (_frontFile != null) {
         await ApiProviderRepository.instance.uploadDocument(
           docType: 'national_id_front',
-          filePath: _frontPath!,
+          file: _frontFile,
         );
       }
-      if (_backPath != null) {
+      if (_backFile != null) {
         await ApiProviderRepository.instance.uploadDocument(
           docType: 'national_id_back',
-          filePath: _backPath!,
+          file: _backFile,
         );
       }
-      if (_selfiePath != null) {
+      if (_selfieFile != null) {
         await ApiProviderRepository.instance.uploadDocument(
           docType: 'selfie',
-          filePath: _selfiePath!,
+          file: _selfieFile,
         );
       }
       if (!mounted) return;
@@ -110,11 +110,19 @@ class _IdentityVerificationScreenState
     return Scaffold(
       body: San3aBackground(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 16,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
                 const San3aBackButton(),
                 const SizedBox(height: 8),
                 Text(
@@ -251,6 +259,7 @@ class _IdentityVerificationScreenState
                   ),
                 ),
                 const Spacer(),
+                const SizedBox(height: 20),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
@@ -311,6 +320,10 @@ class _IdentityVerificationScreenState
             ),
           ),
         ),
+      );
+    },
+  ),
+),
       ),
     );
   }

@@ -230,32 +230,6 @@ class _JobArrivedScreenState extends State<JobArrivedScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: SizedBox(
-                              height: 44,
-                              child: ElevatedButton.icon(
-                                onPressed: () => Navigator.of(context).pushNamed(
-                                  AppRoutes.voiceCall,
-                                  arguments: <String, Object?>{
-                                    'name': clientName,
-                                    'isProvider': true,
-                                    if (_boId != null) 'boId': _boId,
-                                  },
-                                ),
-                                icon: const Icon(Icons.phone_rounded, size: 17),
-                                label: Text(AppL10n.tr('Call')),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.declineNavy,
-                                  foregroundColor: Colors.white,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ],

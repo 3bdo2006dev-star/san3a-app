@@ -175,11 +175,6 @@ class ApiBookingRepository implements BookingRepository {
     return ApiClient.extractMap(res);
   }
 
-  Future<Map<String, dynamic>> requestCallSession(int boId) async {
-    final res = await _api.post('/bookings/$boId/call-session');
-    return ApiClient.extractMap(res);
-  }
-
   @override
   List<HomeService> getServices() => List<HomeService>.unmodifiable(_services);
 

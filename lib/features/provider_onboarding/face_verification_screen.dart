@@ -143,7 +143,7 @@ class FaceVerificationScreen extends StatelessWidget {
                     );
                     if (!context.mounted) return;
                     if (file != null) {
-                      Navigator.of(context).pop(file.path);
+                      Navigator.of(context).pop(file);
                     } else {
                       Navigator.of(context).pop(true);
                     }

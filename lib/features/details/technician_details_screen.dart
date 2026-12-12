@@ -62,16 +62,6 @@ class _TechnicianDetailsScreenState extends State<TechnicianDetailsScreen> {
     Navigator.of(context).pushNamed(AppRoutes.chatRoom, arguments: thread);
   }
 
-  void _openCall(BuildContext context) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.voiceCall,
-      arguments: <String, Object?>{
-        'name': _technician.name,
-        'isProvider': false,
-      },
-    );
-  }
-
   void _book(BuildContext context) {
     Navigator.of(context).pushNamed(
       AppRoutes.createRequest,
@@ -248,30 +238,6 @@ class _TechnicianDetailsScreenState extends State<TechnicianDetailsScreen> {
                         ),
                         child: Text(
                           AppL10n.tr('Chat'),
-                          style: const TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: SizedBox(
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: () => _openCall(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFDCFCE7),
-                          foregroundColor: AppColors.primaryDark,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text(
-                          AppL10n.tr('Call'),
                           style: const TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,

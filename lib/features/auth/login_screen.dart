@@ -46,26 +46,43 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isLoading) return;
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() => _isLoading = true);
     try {
-      final AppUser user = await _repo.login(
-        identifier: _identifier.text,
-        password: _password.text,
-      );
+      final AppUser user = await _repo
+          .login(
+            identifier: _identifier.text,
+            password: _password.text,
+          )
+          .timeout(const Duration(seconds: 15));
       if (!mounted) return;
       AccountController.instance.syncFromUser(user);
-      unawaited(AccountController.instance.loadFromBackend());
+      unawaited(AccountController.instance.loadFromBackend().catchError((_) {}));
       if (user.role == UserRole.customer) {
-        unawaited(BookingsController.instance.load());
+        unawaited(BookingsController.instance.load().catchError((_) {}));
       }
-      unawaited(ChatController.instance.loadThreads());
-      final bool isProvider = user.role == UserRole.provider;
+      unawaited(ChatController.instance.loadThreads().catchError((_) {}));
+      final String targetRoute = user.role == UserRole.admin
+          ? AppRoutes.adminDashboard
+          : (user.role == UserRole.provider
+              ? AppRoutes.providerHome
+              : AppRoutes.home);
       Navigator.of(context).pushNamedAndRemoveUntil(
-        isProvider ? AppRoutes.providerHome : AppRoutes.home,
+        targetRoute,
         (Route<dynamic> _) => false,
+      );
+    } on TimeoutException {
+      if (!mounted) return;
+      showMessage(
+        context,
+        AppL10n.pick(
+          'Connection timed out. Make sure the backend server is running.',
+          'انتهت مهلة الاتصال. تأكد من تشغيل السيرفر.',
+        ),
+        isError: true,
       );
     } on AuthException catch (e) {
       if (!mounted) return;
@@ -244,6 +261,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: () {
                             _identifier.text = 'provider@san3a.app';
                             _password.text = 'Provider123';
+                          },
+                        ),
+                        ActionChip(
+                          label: Text(AppL10n.pick('Demo Admin', 'تجربة إدارة')),
+                          onPressed: () {
+                            _identifier.text = 'admin@san3a.app';
+                            _password.text = 'admin123';
                           },
                         ),
                       ],

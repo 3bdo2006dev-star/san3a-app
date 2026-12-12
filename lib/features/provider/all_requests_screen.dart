@@ -256,7 +256,6 @@ class _AllRequestsScreenState extends State<AllRequestsScreen> {
         }
 
         if (_tab == 1) {
-          final int? boId = (item['bo_id'] as num?)?.toInt();
           final String status = (item['bo_status'] as String?) ?? 'accepted';
           return _AcceptedCard(
             initial: initial,
@@ -264,14 +263,6 @@ class _AllRequestsScreenState extends State<AllRequestsScreen> {
             location: area,
             quote: '"$desc"',
             status: status,
-            onCall: () => Navigator.of(context).pushNamed(
-              AppRoutes.voiceCall,
-              arguments: <String, Object?>{
-                'name': client,
-                'isProvider': true,
-                if (boId != null) 'boId': boId,
-              },
-            ),
             onChat: () => _openChatForJob(item),
             onOpen: () => Navigator.of(context).pushNamed(
               AppRoutes.activeJob,
@@ -476,7 +467,6 @@ class _AcceptedCard extends StatelessWidget {
     required this.location,
     required this.quote,
     required this.status,
-    required this.onCall,
     required this.onChat,
     required this.onOpen,
   });
@@ -486,7 +476,6 @@ class _AcceptedCard extends StatelessWidget {
   final String location;
   final String quote;
   final String status;
-  final VoidCallback onCall;
   final VoidCallback onChat;
   final VoidCallback onOpen;
 
@@ -580,25 +569,6 @@ class _AcceptedCard extends StatelessWidget {
                       onPressed: onChat,
                       icon: const Icon(Icons.chat_bubble_rounded, size: 17),
                       label: Text(AppL10n.tr('Chat')),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.declineNavy,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 42,
-                    child: ElevatedButton.icon(
-                      onPressed: onCall,
-                      icon: const Icon(Icons.phone_rounded, size: 17),
-                      label: Text(AppL10n.tr('Call')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.declineNavy,
                         foregroundColor: Colors.white,

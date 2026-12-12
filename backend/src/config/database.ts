@@ -1,6 +1,11 @@
-import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
+import { Pool, PoolClient, QueryResult, QueryResultRow, types } from 'pg';
 import { env } from './env';
 import { logger } from './logger';
+
+// Parse PostgreSQL INT8/BIGINT (20) and NUMERIC/DECIMAL (1700) as JS numbers
+// so JSON responses emit numbers rather than strings for IDs, counts, and ratings.
+types.setTypeParser(20, (val: string) => parseInt(val, 10));
+types.setTypeParser(1700, (val: string) => parseFloat(val));
 
 export interface DbClient {
   query<T extends QueryResultRow = any>(text: string, params?: any[]): Promise<QueryResult<T>>;
@@ -15,7 +20,7 @@ export const pool = new Pool({
   ssl: needsSsl ? { rejectUnauthorized: false } : false,
   max: 20,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 15000,
+  connectionTimeoutMillis: 5000,
 });
 
 pool.on('error', (err) => {

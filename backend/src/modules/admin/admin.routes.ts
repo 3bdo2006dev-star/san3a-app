@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { DbClient, pool, withTransaction } from '../../config/database';
+import { redisStore } from '../../config/redis';
 import { authenticate, requireRole } from '../../middleware/auth.middleware';
 import { validateBody } from '../../middleware/validate.middleware';
 import { realtimeEmitter } from '../../realtime/socket';
@@ -48,6 +49,174 @@ const serviceSchema = z
 export function createAdminRouter(db: DbClient = pool, txRunner: typeof withTransaction = withTransaction): Router {
   const router = Router();
   router.use(authenticate, requireRole('admin'));
+
+  router.get('/stats', async (_req, res, next) => {
+    try {
+      const [usersRes, spRes, boRes] = await Promise.all([
+        db.query<{ total_users: number; total_customers: number }>(
+          `SELECT COUNT(*) AS total_users,
+                  COUNT(*) FILTER (WHERE u_role = 'customer') AS total_customers
+           FROM users`
+        ),
+        db.query<{
+          total_craftsmen: number;
+          pending_verifications: number;
+          approved_craftsmen: number;
+          rejected_craftsmen: number;
+        }>(
+          `SELECT COUNT(*) AS total_craftsmen,
+                  COUNT(*) FILTER (WHERE sr_verification_status = 'pending') AS pending_verifications,
+                  COUNT(*) FILTER (WHERE sr_verification_status = 'approved') AS approved_craftsmen,
+                  COUNT(*) FILTER (WHERE sr_verification_status = 'rejected') AS rejected_craftsmen
+           FROM service_provider`
+        ),
+        db.query<{
+          total_bookings: number;
+          active_bookings: number;
+          completed_bookings: number;
+        }>(
+          `SELECT COUNT(*) AS total_bookings,
+                  COUNT(*) FILTER (WHERE bo_status IN ('pending', 'accepted', 'en_route', 'arrived', 'in_progress')) AS active_bookings,
+                  COUNT(*) FILTER (WHERE bo_status = 'completed') AS completed_bookings
+           FROM booking`
+        ),
+      ]);
+
+      sendSuccess(res, {
+        total_users: Number(usersRes.rows[0]?.total_users ?? 0),
+        total_customers: Number(usersRes.rows[0]?.total_customers ?? 0),
+        total_craftsmen: Number(spRes.rows[0]?.total_craftsmen ?? 0),
+        pending_verifications: Number(spRes.rows[0]?.pending_verifications ?? 0),
+        approved_craftsmen: Number(spRes.rows[0]?.approved_craftsmen ?? 0),
+        rejected_craftsmen: Number(spRes.rows[0]?.rejected_craftsmen ?? 0),
+        total_bookings: Number(boRes.rows[0]?.total_bookings ?? 0),
+        active_bookings: Number(boRes.rows[0]?.active_bookings ?? 0),
+        completed_bookings: Number(boRes.rows[0]?.completed_bookings ?? 0),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/verifications', async (req, res, next) => {
+    try {
+      const statusParam = req.query.status ? String(req.query.status).toLowerCase() : 'pending';
+      const statusFilter = statusParam === 'all' ? null : statusParam;
+      const { page, limit, offset } = parsePagination(req.query as Record<string, unknown>);
+
+      const { rows } = await db.query(
+        `SELECT sp.*, u.u_f_name, u.u_l_name, u.u_phone, u.u_email,
+                COALESCE(
+                  (SELECT s.se_name FROM provider_services ps
+                   JOIN services s ON s.se_id = ps.se_id
+                   WHERE ps.sr_id = sp.sr_id
+                   ORDER BY ps.prs_id ASC LIMIT 1),
+                  'Craftsman'
+                ) AS specialty,
+                COALESCE(
+                  (SELECT json_agg(
+                     json_build_object(
+                       'pd_id', pd.pd_id,
+                       'pd_doc_type', pd.pd_doc_type,
+                       'pd_file_url', CASE WHEN pd.pd_doc_url LIKE '/%' THEN pd.pd_doc_url ELSE '/api/v1/files/' || pd.pd_doc_url END,
+                       'pd_raw_path', pd.pd_doc_url,
+                       'pd_status', pd.pd_status
+                     ) ORDER BY pd.pd_id ASC
+                   ) FROM provider_documents pd WHERE pd.sr_id = sp.sr_id),
+                  '[]'::json
+                ) AS documents
+         FROM service_provider sp
+         JOIN users u ON u.u_id = sp.u_id
+         WHERE ($1::varchar IS NULL OR sp.sr_verification_status = $1)
+         ORDER BY sp.sr_created_at DESC
+         LIMIT $2 OFFSET $3`,
+        [statusFilter, limit, offset]
+      );
+
+      const enriched = await Promise.all(
+        rows.map(async (r: Record<string, unknown>) => {
+          let governorate = 'Beheira';
+          try {
+            const area = await redisStore.hGetAll(`provider:work_area:${r.sr_id}`);
+            if (area.city) governorate = area.city;
+          } catch {
+            // ignore
+          }
+          return { ...r, governorate };
+        })
+      );
+
+      sendSuccess(res, enriched, 'Verifications retrieved', 200, buildPaginationMeta(page, limit, enriched.length));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  async function applyVerificationDecision(
+    srId: number,
+    status: 'approved' | 'rejected',
+    adminUserId: number,
+    reason?: string
+  ) {
+    const updated = await txRunner(async (tx) => {
+      const spRes = await tx.query(
+        `UPDATE service_provider SET sr_verification_status = $1, sr_updated_at = NOW() WHERE sr_id = $2 RETURNING *`,
+        [status, srId]
+      );
+      if (spRes.rows.length === 0) throw Errors.notFound('PROVIDER_NOT_FOUND', 'Provider not found');
+      const providerUserId = Number(spRes.rows[0].u_id);
+      if (status === 'approved') {
+        await tx.query(`UPDATE users SET u_status = 'active', u_updated_at = NOW() WHERE u_id = $1`, [
+          providerUserId,
+        ]);
+      }
+      await tx.query(
+        `UPDATE provider_documents
+         SET pd_status = $1, pd_verified_by = $2, pd_verified_at = NOW()
+         WHERE sr_id = $3 AND pd_status = 'pending'`,
+        [status, adminUserId, srId]
+      );
+      const notifRes = await tx.query(
+        `INSERT INTO notification (u_id, not_type, not_title, not_body, not_data)
+         VALUES ($1, 'verification_result', 'Verification Update', $2, $3::jsonb) RETURNING *`,
+        [
+          providerUserId,
+          status === 'approved' ? 'Your account is verified!' : `Verification rejected: ${reason ?? 'Check documents'}`,
+          JSON.stringify({ sr_id: srId, status }),
+        ]
+      );
+      return { provider: spRes.rows[0], providerUserId, notification: notifRes.rows[0] };
+    });
+
+    realtimeEmitter.emitToUser(updated.providerUserId, 'notification:new', updated.notification);
+    await pushNotificationService.sendToUser({
+      userId: updated.providerUserId,
+      title: 'Verification Update',
+      body: updated.notification.not_body,
+    });
+    return updated.provider;
+  }
+
+  router.patch('/verifications/:id/approve', async (req, res, next) => {
+    try {
+      const srId = Number(req.params.id);
+      const provider = await applyVerificationDecision(srId, 'approved', req.user!.sub);
+      sendSuccess(res, provider, 'Provider approved');
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch('/verifications/:id/reject', async (req, res, next) => {
+    try {
+      const srId = Number(req.params.id);
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : undefined;
+      const provider = await applyVerificationDecision(srId, 'rejected', req.user!.sub, reason);
+      sendSuccess(res, provider, 'Provider rejected');
+    } catch (err) {
+      next(err);
+    }
+  });
 
   router.get('/providers/pending', async (req, res, next) => {
     try {
