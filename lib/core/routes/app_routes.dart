@@ -23,7 +23,6 @@ abstract final class AppRoutes {
   static const String selectVerifiedJobs = '/provider/verified-jobs';
   static const String securityIdStatus = '/provider/security-status';
   static const String updateDocument = '/provider/update-document';
-  static const String adminDashboard = '/admin/dashboard';
   static const String home = '/home';
 
   // Discovery & Search

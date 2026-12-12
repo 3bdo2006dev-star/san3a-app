@@ -4,13 +4,13 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/location/egypt_governorates.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/token_storage.dart';
-import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/feedback_helper.dart';
 import '../../core/widgets/san3a_background.dart';
 import '../../data/repositories/admin_repository.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../state/account_controller.dart';
+import 'admin_login_screen.dart';
 
 /// Route: AppRoutes.adminDashboard ('/admin/dashboard')
 class AdminDashboardScreen extends StatefulWidget {
@@ -207,7 +207,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final NavigatorState nav = Navigator.of(context);
     await ApiAuthRepository.instance.logout();
     AccountController.instance.clearSession();
-    nav.pushNamedAndRemoveUntil(AppRoutes.roleSelection, (_) => false);
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const AdminLoginScreen()),
+      (_) => false,
+    );
   }
 
   @override

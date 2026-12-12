@@ -59,17 +59,28 @@ class _LoginScreenState extends State<LoginScreen> {
           )
           .timeout(const Duration(seconds: 15));
       if (!mounted) return;
+      if (user.role == UserRole.admin) {
+        await ApiAuthRepository.instance.logout();
+        if (!mounted) return;
+        showMessage(
+          context,
+          AppL10n.pick(
+            'Please use the SAN3A Admin Portal to sign in as an administrator.',
+            'يرجى استخدام بوابة الإدارة لتسجيل الدخول كمسؤول.',
+          ),
+          isError: true,
+        );
+        return;
+      }
       AccountController.instance.syncFromUser(user);
       unawaited(AccountController.instance.loadFromBackend().catchError((_) {}));
       if (user.role == UserRole.customer) {
         unawaited(BookingsController.instance.load().catchError((_) {}));
       }
       unawaited(ChatController.instance.loadThreads().catchError((_) {}));
-      final String targetRoute = user.role == UserRole.admin
-          ? AppRoutes.adminDashboard
-          : (user.role == UserRole.provider
-              ? AppRoutes.providerHome
-              : AppRoutes.home);
+      final String targetRoute = user.role == UserRole.provider
+          ? AppRoutes.providerHome
+          : AppRoutes.home;
       Navigator.of(context).pushNamedAndRemoveUntil(
         targetRoute,
         (Route<dynamic> _) => false,
@@ -240,35 +251,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Center(
-                    child: Wrap(
-                      spacing: 8,
-                      children: <Widget>[
-                        ActionChip(
-                          label: Text(AppL10n.pick('Demo Customer', 'تجربة عميل')),
-                          onPressed: () {
-                            _identifier.text = 'customer@san3a.app';
-                            _password.text = 'Customer123';
-                          },
-                        ),
-                        ActionChip(
-                          label: Text(AppL10n.pick('Demo Craftsman', 'تجربة حرفي')),
-                          onPressed: () {
-                            _identifier.text = 'provider@san3a.app';
-                            _password.text = 'Provider123';
-                          },
-                        ),
-                        ActionChip(
-                          label: Text(AppL10n.pick('Demo Admin', 'تجربة إدارة')),
-                          onPressed: () {
-                            _identifier.text = 'admin@san3a.app';
-                            _password.text = 'admin123';
-                          },
                         ),
                       ],
                     ),

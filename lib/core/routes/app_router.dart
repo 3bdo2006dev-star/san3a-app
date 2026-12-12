@@ -14,7 +14,6 @@ import '../../features/account/profile_screen.dart';
 import '../../features/account/saved_providers_screen.dart';
 import '../../features/account/settings_screen.dart';
 import '../../features/ai/ai_diagnosis_screen.dart';
-import '../../features/admin/admin_dashboard_screen.dart';
 import '../../features/auth/forgot_password_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/otp_verification_screen.dart';
@@ -185,8 +184,6 @@ abstract final class AppRouter {
         return _slide(const SecurityIdStatusScreen(), settings);
       case AppRoutes.updateDocument:
         return _slide(const UpdateDocumentScreen(), settings);
-      case AppRoutes.adminDashboard:
-        return _fade(const AdminDashboardScreen(), settings);
       case AppRoutes.home:
         return _fade(
           MainShell(

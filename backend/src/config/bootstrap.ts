@@ -152,7 +152,7 @@ const DEMO_PROVIDERS: SeedProviderDef[] = [
 async function seedAppDemoData(db: DbClient): Promise<void> {
   const custPassHash = await bcrypt.hash('Customer123', 10);
   const provPassHash = await bcrypt.hash('Provider123', 10);
-  const adminPassHash = await bcrypt.hash('admin123', 10);
+  const adminPassHash = await bcrypt.hash('admin123456789', 10);
 
   await withTransaction(async (tx) => {
     // 1. Demo Customer (matches Flutter LoginScreen Demo Customer chip)
@@ -174,10 +174,11 @@ async function seedAppDemoData(db: DbClient): Promise<void> {
       );
     }
 
-    // 2. Demo Admin
+    // 2. Admin Account (disable/remove legacy admin@san3a.app, ensure admin1@gmail.com)
+    await tx.query(`DELETE FROM users WHERE u_email = 'admin@san3a.app' AND u_role = 'admin'`);
     await tx.query(
       `INSERT INTO users (u_f_name, u_l_name, u_phone, u_email, u_password_hash, u_role, u_status)
-       VALUES ('Admin', 'San3a', '01099990000', 'admin@san3a.app', $1, 'admin', 'active')
+       VALUES ('Admin', 'San3a', '01099990000', 'admin1@gmail.com', $1, 'admin', 'active')
        ON CONFLICT (u_email) DO UPDATE SET u_password_hash = $1, u_role = 'admin', u_status = 'active'`,
       [adminPassHash]
     );
@@ -277,11 +278,12 @@ export async function ensureDatabaseReady(
     logger.info('Seeding demo customer, admin, and verified providers...');
     await seedAppDemoData(db);
   } else {
-    // Always keep Demo Admin credentials synced even on existing databases
-    const adminPassHash = await bcrypt.hash('admin123', 10);
+    // Remove legacy admin@san3a.app and keep admin1@gmail.com synced on existing databases
+    await db.query(`DELETE FROM users WHERE u_email = 'admin@san3a.app' AND u_role = 'admin'`);
+    const adminPassHash = await bcrypt.hash('admin123456789', 10);
     await db.query(
       `INSERT INTO users (u_f_name, u_l_name, u_phone, u_email, u_password_hash, u_role, u_status)
-       VALUES ('Admin', 'San3a', '01099990000', 'admin@san3a.app', $1, 'admin', 'active')
+       VALUES ('Admin', 'San3a', '01099990000', 'admin1@gmail.com', $1, 'admin', 'active')
        ON CONFLICT (u_email) DO UPDATE SET u_password_hash = $1, u_role = 'admin', u_status = 'active'`,
       [adminPassHash]
     );

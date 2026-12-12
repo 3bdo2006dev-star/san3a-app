@@ -51,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen>
     final AppUser? user = await sessionFuture;
     if (!mounted) return;
 
-    if (user != null) {
+    if (user != null && user.role != UserRole.admin) {
       AccountController.instance.syncFromUser(user);
       unawaited(AccountController.instance.loadFromBackend());
       if (user.role == UserRole.customer) {
@@ -59,11 +59,7 @@ class _SplashScreenState extends State<SplashScreen>
       }
       unawaited(ChatController.instance.loadThreads());
       Navigator.of(context).pushReplacementNamed(
-        user.role == UserRole.admin
-            ? AppRoutes.adminDashboard
-            : (user.role == UserRole.provider
-                ? AppRoutes.providerHome
-                : AppRoutes.home),
+        user.role == UserRole.provider ? AppRoutes.providerHome : AppRoutes.home,
       );
     } else {
       Navigator.of(context).pushReplacementNamed(AppRoutes.appLanguage);
