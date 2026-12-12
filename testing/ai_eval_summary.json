@@ -1,0 +1,76 @@
+{
+  "price_model": {
+    "path": "dataset\\srs dataset\\models\\price_model.joblib",
+    "model_class": "LinearRegression",
+    "model_name": "per-service mean",
+    "interval_egp": [
+      -183.22,
+      200.67
+    ],
+    "consistency_max_abs_diff_egp": 1.03,
+    "consistency_mean_abs_diff_egp": 0.3,
+    "metrics_note": "No per-job price ground truth -> accuracy metrics not computable"
+  },
+  "duration_protocol_reproduction": {
+    "model": "reproduced per-service mean (train-only refit)",
+    "MAE_min": 24.97,
+    "MSE_min2": 1359.59,
+    "RMSE_min": 36.87,
+    "R2": 0.565,
+    "n_test": 59110
+  },
+  "heuristics": {
+    "python_default_hours_mae_h": 0.699,
+    "ts_default_hours_mae_h": 0.699,
+    "python_bias_h": 0.579,
+    "actual_mean_hours": {
+      "ac_repair": 2.404,
+      "appliance_repair": 1.234,
+      "carpentry": 2.132,
+      "cleaning": 1.022,
+      "delivery": 0.434,
+      "electrical": 1.381,
+      "furniture_assembly": 1.572,
+      "furniture_moving": 2.068,
+      "it_support": 0.931,
+      "locksmith": 0.616,
+      "painting": 3.158,
+      "pest_control": 1.471,
+      "plumbing": 1.28,
+      "roof_leak_repair": 2.465,
+      "satellite_installation": 1.79
+    }
+  },
+  "tech_table": {
+    "rows": 20000,
+    "columns": [
+      "technician_id",
+      "service_type",
+      "n_jobs",
+      "avg_rating",
+      "avg_response",
+      "avg_price",
+      "bayes_rating",
+      "technician_name",
+      "governorate",
+      "city",
+      "area"
+    ],
+    "unique_technicians": 20000,
+    "services": 15,
+    "governorates": 27,
+    "cities": 196,
+    "areas": 1389,
+    "missing_values": 0
+  },
+  "recommender": {
+    "services_run": 15,
+    "non_empty": 15,
+    "duplicate_results": 0,
+    "wrong_service": 0,
+    "top_k_violations": 0,
+    "tier_order_violations": 0,
+    "score_out_of_range": 0
+  },
+  "recommender_metrics_note": "No ground-truth relevance labels -> P@K/R@K/NDCG not computable"
+}
