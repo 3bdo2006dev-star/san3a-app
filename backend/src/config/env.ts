@@ -12,7 +12,7 @@ const envSchema = z.object({
   USE_IN_MEMORY_REDIS: z
     .string()
     .optional()
-    .transform((v) => v === 'true'),
+    .transform((v) => (v !== undefined ? v === 'true' : process.env.VERCEL === '1')),
   AUTO_MIGRATE_DB: z
     .string()
     .optional()
@@ -27,7 +27,9 @@ const envSchema = z.object({
   OTP_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
   OTP_DEV_FIXED_CODE: z.string().optional().default(''),
   STORAGE_DRIVER: z.enum(['local']).default('local'),
-  STORAGE_LOCAL_DIR: z.string().default('./storage'),
+  STORAGE_LOCAL_DIR: z
+    .string()
+    .default(process.env.VERCEL === '1' ? '/tmp/san3a-storage' : './storage'),
   MAX_UPLOAD_SIZE_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
   PAYMENT_GATEWAY: z.enum(['sandbox']).default('sandbox'),
   PAYMENT_WEBHOOK_SECRET: z.string().min(8).default('dev_webhook_hmac_secret'),
@@ -48,7 +50,7 @@ const envSchema = z.object({
   AUTO_VERIFY_ON_REGISTER: z
     .string()
     .optional()
-    .transform((v) => v === 'true'),
+    .transform((v) => (v !== undefined ? v === 'true' : process.env.VERCEL === '1')),
 });
 
 const parsed = envSchema.safeParse(process.env);
