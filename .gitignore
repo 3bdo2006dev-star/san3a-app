@@ -31,3 +31,4 @@ backend/node_modules/
 backend/dist/
 backend/.env
 backend/storage/
+database/srs_project_full_dataset.sql

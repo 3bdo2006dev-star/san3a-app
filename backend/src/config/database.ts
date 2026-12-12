@@ -18,7 +18,7 @@ const needsSsl =
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
   ssl: needsSsl ? { rejectUnauthorized: false } : false,
-  max: 20,
+  max: process.env.VERCEL ? 5 : 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
 });

@@ -480,6 +480,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   topTech.name == 'Ahmed Hassan'
                                               ? 'أحمد حسن'
                                               : topTech.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             color: Color(0xFF0F2A23),
                                             fontSize: 16,
@@ -489,11 +491,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                         const SizedBox(height: 4),
                                         Row(
                                           children: <Widget>[
-                                            Text(
-                                              '${AppL10n.tr(topTech.profession)} • ',
-                                              style: const TextStyle(
-                                                color: Color(0xFF64748B),
-                                                fontSize: 13,
+                                            Flexible(
+                                              child: Text(
+                                                '${AppL10n.tr(topTech.profession)} • ',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Color(0xFF64748B),
+                                                  fontSize: 13,
+                                                ),
                                               ),
                                             ),
                                             const Icon(
@@ -515,6 +521,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ],
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   ElevatedButton(
                                     onPressed: () =>
                                         Navigator.of(context).pushNamed(

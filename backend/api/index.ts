@@ -2,11 +2,12 @@ import { createApp } from '../src/app';
 import { ensureDatabaseReady } from '../src/config/bootstrap';
 import { pool } from '../src/config/database';
 import { env } from '../src/config/env';
+import { logger } from '../src/config/logger';
 
 const { app } = createApp();
 let initPromise: Promise<void> | null = null;
 
-export default async function handler(req: unknown, res: unknown) {
+export default async function handler(req: any, res: any) {
   if (env.AUTO_MIGRATE_DB && !initPromise) {
     initPromise = ensureDatabaseReady(pool).catch((err) => {
       initPromise = null;
@@ -14,7 +15,18 @@ export default async function handler(req: unknown, res: unknown) {
     });
   }
   if (initPromise) {
-    await initPromise;
+    try {
+      await initPromise;
+    } catch (err) {
+      logger.error({ err }, 'Database initialization failed on serverless cold start');
+      return res.status(503).json({
+        success: false,
+        error: {
+          code: 'DB_UNAVAILABLE',
+          message: 'Database connection or initialization failed',
+        },
+      });
+    }
   }
-  return app(req as Parameters<typeof app>[0], res as Parameters<typeof app>[1]);
+  return app(req, res);
 }

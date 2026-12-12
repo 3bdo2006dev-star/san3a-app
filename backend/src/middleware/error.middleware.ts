@@ -59,6 +59,26 @@ export function errorMiddleware(err: unknown, req: Request, res: Response, _next
     });
     return;
   }
+  if (pgErr?.code === '23502') {
+    res.status(422).json({
+      success: false,
+      error: {
+        code: 'MISSING_REQUIRED_FIELD',
+        message: 'A required database field is missing',
+      },
+    });
+    return;
+  }
+  if (pgErr?.code === '22P02') {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'INVALID_INPUT_SYNTAX',
+        message: 'Invalid identifier or value format',
+      },
+    });
+    return;
+  }
 
   logger.error({ err, path: req.path, method: req.method }, 'Unhandled server error');
   res.status(500).json({
