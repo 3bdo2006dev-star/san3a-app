@@ -1,4 +1,4 @@
-﻿import { QueryResult, QueryResultRow } from 'pg';
+import { QueryResult, QueryResultRow } from 'pg';
 import { DbClient } from '../../src/config/database';
 
 export class InMemoryTestDb implements DbClient {
@@ -32,8 +32,9 @@ export class InMemoryTestDb implements DbClient {
     const sql = text.replace(/\s+/g, ' ').trim();
 
     // USERS
-    if (sql.startsWith('SELECT u_id FROM users WHERE')) {
-      const [phone, email] = params;
+    if (sql.startsWith('SELECT u_id FROM users WHERE') || sql.startsWith('SELECT u_id, u_email FROM users WHERE')) {
+      const phone = params[0];
+      const email = params.length > 1 ? params[1] : params[0];
       const found = this.users.filter((u) => (phone && u.u_phone === phone) || (email && u.u_email === email));
       return this.res(found);
     }
@@ -48,7 +49,7 @@ export class InMemoryTestDb implements DbClient {
         u_password_hash: hash,
         u_profile_image: null,
         u_role: role,
-        u_status: 'pending_verification',
+        u_status: sql.includes("'active'") ? 'active' : 'pending_verification',
         u_created_at: new Date().toISOString(),
         u_updated_at: new Date().toISOString(),
       };

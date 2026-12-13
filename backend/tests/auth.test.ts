@@ -12,7 +12,7 @@ describe('Authentication, OTP, Refresh Rotation & RBAC', () => {
     const redis = new InMemoryRedisStore();
     const { app } = createApp({ db, redis, txRunner: db.createTxRunner() });
 
-    // 1. Register customer
+    // 1. Register customer (held in Redis pending OTP verification; not saved to DB yet)
     const reg = await request(app).post('/api/v1/auth/register').send({
       role: 'customer',
       full_name: 'Youssef Mahmoud',
@@ -20,15 +20,14 @@ describe('Authentication, OTP, Refresh Rotation & RBAC', () => {
       password: 'Password123!',
     });
     expect(reg.status).toBe(201);
-    expect(db.users[0].u_status).toBe('pending_verification');
+    expect(db.users.length).toBe(0);
 
-    // 2. Login blocked before OTP verification
+    // 2. Login blocked before OTP verification (user is not in DB yet)
     const blockedLogin = await request(app).post('/api/v1/auth/login').send({
       identifier: '+201064634660',
       password: 'Password123!',
     });
-    expect(blockedLogin.status).toBe(403);
-    expect(blockedLogin.body.error.code).toBe('ACCOUNT_NOT_VERIFIED');
+    expect(blockedLogin.status).toBe(401);
 
     // 3. Wrong OTP attempts -> 5th attempt locks OTP
     for (let i = 0; i < 4; i++) {

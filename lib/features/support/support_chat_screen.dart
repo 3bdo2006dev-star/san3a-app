@@ -213,7 +213,9 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                 ),
               ),
               Container(
-                color: Colors.white,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF062C1F)
+                    : Colors.white,
                 padding: EdgeInsets.fromLTRB(
                   16,
                   12,
@@ -226,8 +228,13 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF0B3A2A)
+                              : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(26),
+                          border: Theme.of(context).brightness == Brightness.dark
+                              ? Border.all(color: AppColors.emeraldBorder)
+                              : null,
                         ),
                         child: Row(
                           children: <Widget>[
@@ -235,17 +242,32 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                               child: TextField(
                                 controller: _ctrl,
                                 onSubmitted: _send,
-                                style: const TextStyle(color: Color(0xFF0F2A23)),
+                                cursorColor:
+                                    Theme.of(context).brightness == Brightness.dark
+                                        ? Colors.white
+                                        : const Color(0xFF0F2A23),
+                                style: TextStyle(
+                                  color: Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? Colors.white
+                                      : const Color(0xFF0F2A23),
+                                ),
                                 decoration: InputDecoration(
+                                  filled: false,
                                   hintText: AppL10n.pick(
                                     'Type your message...',
                                     'اكتب رسالتك...',
                                   ),
-                                  hintStyle: const TextStyle(
-                                    color: Color(0xFF94A3B8),
+                                  hintStyle: TextStyle(
+                                    color: Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? Colors.white54
+                                        : const Color(0xFF94A3B8),
                                     fontSize: 14.5,
                                   ),
                                   border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
                                 ),
                               ),
                             ),

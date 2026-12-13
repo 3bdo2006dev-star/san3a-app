@@ -7,7 +7,7 @@ import { env } from '../../config/env';
 import { logger } from '../../config/logger';
 import { RedisStore, redisStore } from '../../config/redis';
 import { AuthPayload, UserRole } from '../../middleware/auth.middleware';
-import { Errors } from '../../utils/errors';
+import { AppError, Errors } from '../../utils/errors';
 import { isEmailOtpConfigured, sendOtpEmail } from './mailer.service';
 
 export type OtpPurpose = 'verify_account' | 'reset_password';
@@ -80,8 +80,23 @@ export class AuthService {
     await this.redis.del(attemptsKey);
 
     const emailTo = await this.resolveEmailForTarget(target, emailHint);
-    if (emailTo) {
-      await sendOtpEmail(emailTo, code, purpose);
+    if (isEmailOtpConfigured()) {
+      if (!emailTo) {
+        await this.redis.del(otpKey, attemptsKey, cooldownKey);
+        throw Errors.unprocessable(
+          'EMAIL_REQUIRED',
+          'A valid email address is required to receive the OTP code'
+        );
+      }
+      const sent = await sendOtpEmail(emailTo, code, purpose);
+      if (!sent) {
+        await this.redis.del(otpKey, attemptsKey, cooldownKey);
+        throw new AppError(
+          502,
+          'EMAIL_SEND_FAILED',
+          'Failed to send OTP code to your email. Please check the email address and try again.'
+        );
+      }
     }
     logger.debug({ purpose, target, emailed: Boolean(emailTo && isEmailOtpConfigured()) }, 'OTP issued');
   }
@@ -177,39 +192,28 @@ export class AuthService {
       throw Errors.conflict('DUPLICATE_CONTACT', 'Phone number or email is already registered');
     }
 
-    const created = await this.txRunner(async (tx) => {
-      const { rows } = await tx.query<UserRow>(
-        `INSERT INTO users (u_f_name, u_l_name, u_phone, u_email, u_password_hash, u_role, u_status)
-         VALUES ($1, $2, $3, $4, $5, $6, 'pending_verification')
-         RETURNING u_id, u_f_name, u_l_name, u_phone, u_email, u_role, u_status`,
-        [firstName, lastName, input.phone ?? null, input.email ?? null, passwordHash, input.role]
-      );
-      const user = rows[0];
-      if (input.role === 'provider') {
-        await tx.query(`INSERT INTO service_provider (u_id) VALUES ($1)`, [user.u_id]);
-      }
-      return user;
-    });
-
     if (env.AUTO_VERIFY_ON_REGISTER && !isEmailOtpConfigured() && env.NODE_ENV !== 'test') {
-      const { rows: activated } = await this.db.query<UserRow>(
-        `UPDATE users SET u_status = 'active', u_updated_at = NOW()
-         WHERE u_phone = $1 OR u_email = $1
-         RETURNING u_id, u_f_name, u_l_name, u_phone, u_email, u_profile_image, u_role, u_status`,
-        [target]
-      );
-      const activeUser = activated[0] ?? created;
-      if (activeUser.u_role === 'provider') {
-        const sp = await this.db.query<{ sr_id: number }>(
-          `SELECT sr_id FROM service_provider WHERE u_id = $1`,
-          [activeUser.u_id]
+      const created = await this.txRunner(async (tx) => {
+        const { rows } = await tx.query<UserRow>(
+          `INSERT INTO users (u_f_name, u_l_name, u_phone, u_email, u_password_hash, u_role, u_status)
+           VALUES ($1, $2, $3, $4, $5, $6, 'active')
+           RETURNING u_id, u_f_name, u_l_name, u_phone, u_email, u_profile_image, u_role, u_status`,
+          [firstName, lastName, input.phone ?? null, input.email ?? null, passwordHash, input.role]
         );
-        activeUser.sr_id = sp.rows[0]?.sr_id ?? null;
-      }
-      const tokens = await this.issueTokens(activeUser);
+        const user = rows[0];
+        if (input.role === 'provider') {
+          const sp = await tx.query<{ sr_id: number }>(
+            `INSERT INTO service_provider (u_id) VALUES ($1) RETURNING sr_id`,
+            [user.u_id]
+          );
+          user.sr_id = sp.rows[0]?.sr_id ?? null;
+        }
+        return user;
+      });
+      const tokens = await this.issueTokens(created);
       return {
-        u_id: Number(activeUser.u_id),
-        u_role: activeUser.u_role,
+        u_id: Number(created.u_id),
+        u_role: created.u_role,
         otp_target: target,
         resend_after_seconds: 0,
         auto_verified: true,
@@ -217,11 +221,27 @@ export class AuthService {
       };
     }
 
-    await this.issueOtp('verify_account', target, created.u_email);
+    // Send OTP to email BEFORE persisting anything in PostgreSQL.
+    // Neither the user nor their email is saved in `users` until OTP is verified.
+    await this.issueOtp('verify_account', target, input.email ?? null);
+
+    const pendingKey = `pending:reg:${target}`;
+    await this.redis.set(
+      pendingKey,
+      JSON.stringify({
+        role: input.role,
+        firstName,
+        lastName,
+        phone: input.phone ?? null,
+        email: input.email ?? null,
+        passwordHash,
+      }),
+      env.OTP_TTL_SECONDS + 300
+    );
 
     return {
-      u_id: Number(created.u_id),
-      u_role: created.u_role,
+      u_id: 0,
+      u_role: input.role,
       otp_target: target,
       resend_after_seconds: env.OTP_RESEND_COOLDOWN_SECONDS,
     };
@@ -232,6 +252,56 @@ export class AuthService {
 
     if (input.purpose === 'reset_password') {
       return { verified: true };
+    }
+
+    const pendingKey = `pending:reg:${input.target}`;
+    const pendingRaw = await this.redis.get(pendingKey);
+    if (pendingRaw) {
+      const pending = JSON.parse(pendingRaw) as {
+        role: 'customer' | 'provider';
+        firstName: string;
+        lastName: string;
+        phone: string | null;
+        email: string | null;
+        passwordHash: string;
+      };
+
+      const existing = await this.db.query<{ u_id: number }>(
+        `SELECT u_id FROM users WHERE ($1::varchar IS NOT NULL AND u_phone = $1) OR ($2::varchar IS NOT NULL AND u_email = $2)`,
+        [pending.phone, pending.email]
+      );
+      if (existing.rows.length > 0) {
+        await this.redis.del(pendingKey);
+        throw Errors.conflict('DUPLICATE_CONTACT', 'Phone number or email is already registered');
+      }
+
+      const user = await this.txRunner(async (tx) => {
+        const { rows } = await tx.query<UserRow>(
+          `INSERT INTO users (u_f_name, u_l_name, u_phone, u_email, u_password_hash, u_role, u_status)
+           VALUES ($1, $2, $3, $4, $5, $6, 'active')
+           RETURNING u_id, u_f_name, u_l_name, u_phone, u_email, u_profile_image, u_role, u_status`,
+          [
+            pending.firstName,
+            pending.lastName,
+            pending.phone,
+            pending.email,
+            pending.passwordHash,
+            pending.role,
+          ]
+        );
+        const inserted = rows[0];
+        if (pending.role === 'provider') {
+          const sp = await tx.query<{ sr_id: number }>(
+            `INSERT INTO service_provider (u_id) VALUES ($1) RETURNING sr_id`,
+            [inserted.u_id]
+          );
+          inserted.sr_id = sp.rows[0]?.sr_id ?? null;
+        }
+        return inserted;
+      });
+
+      await this.redis.del(pendingKey);
+      return this.issueTokens(user);
     }
 
     const { rows } = await this.db.query<UserRow>(
@@ -252,8 +322,17 @@ export class AuthService {
   }
 
   async resendOtp(input: { target: string; purpose: OtpPurpose }) {
-    const { rows } = await this.db.query<{ u_id: number; u_email?: string | null }>(
-      `SELECT u_id FROM users WHERE u_phone = $1 OR u_email = $1`,
+    if (input.purpose === 'verify_account') {
+      const pendingRaw = await this.redis.get(`pending:reg:${input.target}`);
+      if (pendingRaw) {
+        const pending = JSON.parse(pendingRaw) as { email?: string | null };
+        await this.issueOtp(input.purpose, input.target, pending.email ?? null);
+        return { resend_after_seconds: env.OTP_RESEND_COOLDOWN_SECONDS };
+      }
+    }
+
+    const { rows } = await this.db.query<{ u_id: number; u_email: string | null }>(
+      `SELECT u_id, u_email FROM users WHERE u_phone = $1 OR u_email = $1`,
       [input.target]
     );
     if (rows.length === 0) {
@@ -331,8 +410,8 @@ export class AuthService {
   }
 
   async forgotPassword(identifier: string) {
-    const { rows } = await this.db.query<{ u_id: number; u_email?: string | null }>(
-      `SELECT u_id FROM users WHERE u_phone = $1 OR u_email = $1`,
+    const { rows } = await this.db.query<{ u_id: number; u_email: string | null }>(
+      `SELECT u_id, u_email FROM users WHERE u_phone = $1 OR u_email = $1`,
       [identifier]
     );
     if (rows.length > 0) {

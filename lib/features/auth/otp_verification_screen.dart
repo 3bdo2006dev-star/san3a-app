@@ -19,11 +19,13 @@ class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({
     super.key,
     this.contact = '+20 10 1234 5678',
+    this.displayEmail,
     this.role = UserRole.customer,
     this.isReset = false,
   });
 
   final String contact;
+  final String? displayEmail;
   final UserRole role;
   final bool isReset;
 
@@ -235,6 +237,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   Widget build(BuildContext context) {
     final String mm = (_seconds ~/ 60).toString().padLeft(2, '0');
     final String ss = (_seconds % 60).toString().padLeft(2, '0');
+    final String shownTarget = (widget.displayEmail != null &&
+            widget.displayEmail!.trim().isNotEmpty)
+        ? widget.displayEmail!.trim()
+        : widget.contact;
+    final bool isEmailTarget = shownTarget.contains('@');
 
     return Scaffold(
       body: San3aBackground(
@@ -262,7 +269,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      AppL10n.pick('Verify your number', 'تحقق من رقمك'),
+                      isEmailTarget
+                          ? AppL10n.pick(
+                              'Verify your email',
+                              'تحقق من بريدك الإلكتروني',
+                            )
+                          : AppL10n.pick('Verify your number', 'تحقق من رقمك'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 27,
@@ -281,7 +293,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: Text(
-                        widget.contact,
+                        shownTarget,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15.5,

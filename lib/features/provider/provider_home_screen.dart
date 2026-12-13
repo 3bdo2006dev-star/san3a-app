@@ -79,7 +79,8 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                 .trim()
                 .toLowerCase();
         _isVerified = (dash['is_verified'] as bool?) ??
-            (_verificationStatus == 'approved');
+            (_verificationStatus == 'approved' ||
+                _verificationStatus == 'verified');
         _todayEarnings =
             double.tryParse((dash['today_earnings'] ?? '0').toString()) ?? 0;
         _completedJobsToday =
@@ -111,6 +112,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
           await ApiProviderRepository.instance.setOnlineStatus(target);
       if (!mounted) return;
       setState(() => _isOnline = updated);
+      await _loadDashboard();
     } catch (e) {
       if (!mounted) return;
       showMessage(context, e.toString(), isError: true);
@@ -333,8 +335,10 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                   ],
                 ),
                 if (!_loading &&
+                    !_isOnline &&
                     !_isVerified &&
                     _verificationStatus != 'approved' &&
+                    _verificationStatus != 'verified' &&
                     (account.profile.srVerificationStatus?.toLowerCase() !=
                         'approved')) ...<Widget>[
                   const SizedBox(height: 14),

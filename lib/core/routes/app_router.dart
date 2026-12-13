@@ -110,16 +110,19 @@ abstract final class AppRouter {
         return _slide(const ForgotPasswordScreen(), settings);
       case AppRoutes.otpVerification:
         String contact = '+20 10 1234 5678';
+        String? displayEmail;
         UserRole role = UserRole.customer;
         bool isReset = false;
         if (args is Map<String, Object?>) {
           if (args['contact'] is String) contact = args['contact']! as String;
+          if (args['email'] is String) displayEmail = args['email']! as String;
           if (args['role'] is UserRole) role = args['role']! as UserRole;
           if (args['isReset'] is bool) isReset = args['isReset']! as bool;
         }
         return _slide(
           OtpVerificationScreen(
             contact: contact,
+            displayEmail: displayEmail,
             role: role,
             isReset: isReset,
           ),

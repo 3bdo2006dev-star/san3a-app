@@ -339,7 +339,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   MediaQuery.paddingOf(context).bottom + 12,
                 ),
                 decoration: BoxDecoration(
-                  color: widget.isProviderMode
+                  color: (widget.isProviderMode ||
+                          Theme.of(context).brightness == Brightness.dark)
                       ? const Color(0xFF062C1F)
                       : Colors.white,
                 ),
@@ -349,11 +350,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
-                          color: widget.isProviderMode
+                          color: (widget.isProviderMode ||
+                                  Theme.of(context).brightness == Brightness.dark)
                               ? const Color(0xFF0B3A2A)
                               : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(26),
-                          border: widget.isProviderMode
+                          border: (widget.isProviderMode ||
+                                  Theme.of(context).brightness == Brightness.dark)
                               ? Border.all(color: AppColors.emeraldBorder)
                               : null,
                         ),
@@ -363,20 +366,32 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                               child: TextField(
                                 controller: _text,
                                 onSubmitted: (_) => _send(),
+                                cursorColor: (widget.isProviderMode ||
+                                        Theme.of(context).brightness ==
+                                            Brightness.dark)
+                                    ? Colors.white
+                                    : const Color(0xFF0F2A23),
                                 style: TextStyle(
-                                  color: widget.isProviderMode
+                                  color: (widget.isProviderMode ||
+                                          Theme.of(context).brightness ==
+                                              Brightness.dark)
                                       ? Colors.white
                                       : const Color(0xFF0F2A23),
                                 ),
                                 decoration: InputDecoration(
+                                  filled: false,
                                   hintText: AppL10n.tr('Type a message...'),
                                   hintStyle: TextStyle(
-                                    color: widget.isProviderMode
+                                    color: (widget.isProviderMode ||
+                                            Theme.of(context).brightness ==
+                                                Brightness.dark)
                                         ? Colors.white54
                                         : const Color(0xFF94A3B8),
                                     fontSize: 14.5,
                                   ),
                                   border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
                                 ),
                               ),
                             ),

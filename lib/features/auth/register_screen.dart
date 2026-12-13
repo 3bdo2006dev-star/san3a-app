@@ -94,6 +94,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         AppRoutes.otpVerification,
         arguments: <String, Object?>{
           'contact': otpTarget,
+          'email': _email.text.trim(),
           'role': registeredRole,
           'isReset': false,
         },
