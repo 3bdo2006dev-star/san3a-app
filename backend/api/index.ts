@@ -24,6 +24,8 @@ export default async function handler(req: any, res: any) {
         error: {
           code: 'DB_UNAVAILABLE',
           message: 'Database connection or initialization failed',
+          detail: err instanceof Error ? err.message : String(err),
+          pg_code: (err as { code?: string })?.code ?? null,
         },
       });
     }
