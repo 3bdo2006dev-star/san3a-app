@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_localizations.dart';
@@ -95,17 +95,20 @@ class AddressesScreen extends StatelessWidget {
                       child: ListTile(
                         leading: Icon(_iconFor(a.label)),
                         title: Text(AppL10n.tr(a.label)),
-                        subtitle: Text('${a.addressLine}\n${a.area}, ${a.city}'),
+                        subtitle:
+                            Text('${a.addressLine}\n${a.area}, ${a.city}'),
                         isThreeLine: true,
                         trailing: IconButton(
-                          tooltip: AppL10n.pick('Delete address', 'حذف العنوان'),
+                          tooltip:
+                              AppL10n.pick('Delete address', 'حذف العنوان'),
                           icon: const Icon(Icons.delete_outline),
                           onPressed: () async {
                             try {
                               await controller.removeAddressRemote(a.id);
                             } catch (e) {
                               if (context.mounted) {
-                                showMessage(context, e.toString(), isError: true);
+                                showMessage(context, e.toString(),
+                                    isError: true);
                               }
                             }
                           },
@@ -176,7 +179,8 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpacing.lg,

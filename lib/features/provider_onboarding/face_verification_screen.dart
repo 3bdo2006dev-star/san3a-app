@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -112,7 +112,8 @@ class FaceVerificationScreen extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const CircleAvatar(radius: 5, backgroundColor: AppColors.primary),
+                  const CircleAvatar(
+                      radius: 5, backgroundColor: AppColors.primary),
                   const SizedBox(width: 8),
                   Text(
                     AppL10n.pick(

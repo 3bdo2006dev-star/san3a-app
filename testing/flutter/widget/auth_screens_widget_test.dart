@@ -1,13 +1,14 @@
 // Widget / UI tests for the authentication screens (rendering + form validation).
 // Run: flutter test testing/flutter/widget/auth_screens_widget_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:san3a/features/auth/login_screen.dart';
 import 'package:san3a/features/auth/register_screen.dart';
 
 void main() {
   group('LoginScreen', () {
-    testWidgets('renders identifier and password fields', (WidgetTester tester) async {
+    testWidgets('renders identifier and password fields',
+        (WidgetTester tester) async {
       await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
       expect(find.byType(TextFormField), findsNWidgets(2));
       expect(find.text('Login'), findsWidgets);
@@ -30,7 +31,8 @@ void main() {
       await tester.tap(find.widgetWithText(OutlinedButton, 'Login'));
       await tester.pump();
       expect(find.textContaining('valid email'), findsOneWidget);
-      expect(find.text('Password must be at least 8 characters'), findsOneWidget);
+      expect(
+          find.text('Password must be at least 8 characters'), findsOneWidget);
     });
   });
 

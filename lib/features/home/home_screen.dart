@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/picked_location.dart';
@@ -107,6 +107,10 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.categories);
   }
 
+  void _openSearch() {
+    Navigator.of(context).pushNamed(AppRoutes.search);
+  }
+
   void _openCategory(String categoryId) {
     Navigator.of(context).pushNamed(
       AppRoutes.categoryTechnicians,
@@ -124,25 +128,25 @@ class _HomeScreenState extends State<HomeScreen> {
           listenable: Listenable.merge(<Listenable>[_controller, account]),
           builder: (BuildContext context, _) {
             final HomeData? data = _controller.data;
-            final Technician topTech = data != null &&
-                    data.technicians.isNotEmpty
-                ? data.technicians.first
-                : const Technician(
-                    id: 't1',
-                    name: 'Ahmed Hassan',
-                    profession: 'Electrician',
-                    categoryId: 'electrical',
-                    rating: 4.9,
-                    reviewCount: 120,
-                    distanceKm: 1.2,
-                    inspectionFee: 150,
-                    isVerified: true,
-                    completedJobs: 142,
-                    area: 'El-Mahmoudeya, Beheira',
-                    isAvailable: true,
-                    bio:
-                        'Specialized in home electrical networks, maintenance, and device repairs.',
-                  );
+            final Technician topTech =
+                data != null && data.technicians.isNotEmpty
+                    ? data.technicians.first
+                    : const Technician(
+                        id: 't1',
+                        name: 'Ahmed Hassan',
+                        profession: 'Electrician',
+                        categoryId: 'electrical',
+                        rating: 4.9,
+                        reviewCount: 120,
+                        distanceKm: 1.2,
+                        inspectionFee: 150,
+                        isVerified: true,
+                        completedJobs: 142,
+                        area: 'El-Mahmoudeya, Beheira',
+                        isAvailable: true,
+                        bio:
+                            'Specialized in home electrical networks, maintenance, and device repairs.',
+                      );
             final bool isArabic = account.locale.languageCode == 'ar';
             final String rawFirst = account.profile.firstName.isNotEmpty
                 ? account.profile.firstName
@@ -196,7 +200,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                               CrossAxisAlignment.start,
                                           children: <Widget>[
                                             Text(
-                                              AppL10n.pick('Your Location', 'موقعك'),
+                                              AppL10n.pick(
+                                                  'Your Location', 'موقعك'),
                                               style: TextStyle(
                                                 color: Colors.white
                                                     .withValues(alpha: 0.8),
@@ -289,7 +294,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      AppL10n.tr('What service do you need today?'),
+                                      AppL10n.tr(
+                                          'What service do you need today?'),
                                       style: TextStyle(
                                         color: Colors.white
                                             .withValues(alpha: 0.85),
@@ -321,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 18),
                           // White Search Pill
                           GestureDetector(
-                            onTap: _openAllServices,
+                            onTap: _openSearch,
                             child: Container(
                               height: 50,
                               padding:

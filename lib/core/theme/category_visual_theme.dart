@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -210,8 +210,10 @@ class _HeaderArtPainter extends CustomPainter {
           );
         }
       case 'painting':
-        final Paint drip = Paint()..color = theme.accentColor.withValues(alpha: 0.75);
-        canvas.drawCircle(Offset(size.width * 0.21, size.height * 0.25), 16, drip);
+        final Paint drip = Paint()
+          ..color = theme.accentColor.withValues(alpha: 0.75);
+        canvas.drawCircle(
+            Offset(size.width * 0.21, size.height * 0.25), 16, drip);
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromLTWH(size.width * 0.19, size.height * 0.25, 11, 56),
@@ -219,7 +221,8 @@ class _HeaderArtPainter extends CustomPainter {
           ),
           drip,
         );
-        canvas.drawCircle(Offset(size.width * 0.82, size.height * 0.72), 30, drip);
+        canvas.drawCircle(
+            Offset(size.width * 0.82, size.height * 0.72), 30, drip);
       case 'ac_repair':
         final Paint wave = Paint()
           ..color = theme.accentColor
@@ -230,7 +233,8 @@ class _HeaderArtPainter extends CustomPainter {
           canvas.drawPath(
             Path()
               ..moveTo(0, y)
-              ..quadraticBezierTo(size.width * 0.25, y - 14, size.width * 0.5, y)
+              ..quadraticBezierTo(
+                  size.width * 0.25, y - 14, size.width * 0.5, y)
               ..quadraticBezierTo(size.width * 0.75, y + 14, size.width, y),
             wave,
           );
@@ -241,9 +245,12 @@ class _HeaderArtPainter extends CustomPainter {
           ..color = theme.accentColor
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3.5;
-        canvas.drawCircle(Offset(size.width * 0.13, size.height * 0.45), 14, bubble);
-        canvas.drawCircle(Offset(size.width * 0.85, size.height * 0.35), 20, bubble);
-        canvas.drawCircle(Offset(size.width * 0.20, size.height * 0.76), 8, bubble);
+        canvas.drawCircle(
+            Offset(size.width * 0.13, size.height * 0.45), 14, bubble);
+        canvas.drawCircle(
+            Offset(size.width * 0.85, size.height * 0.35), 20, bubble);
+        canvas.drawCircle(
+            Offset(size.width * 0.20, size.height * 0.76), 8, bubble);
     }
   }
 

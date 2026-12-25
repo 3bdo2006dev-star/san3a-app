@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -37,7 +37,7 @@ class InvoiceSummaryScreen extends StatefulWidget {
 class _InvoiceSummaryScreenState extends State<InvoiceSummaryScreen> {
   late String _serviceName = widget.serviceName;
   late String _basePrice = widget.basePrice;
-  late String _extraPrice = widget.extraPrice;
+  late final String _extraPrice = widget.extraPrice;
   late String _totalAmount = widget.totalAmount;
   String _paymentMethod = 'Cash';
   String _paymentStatus = 'Paid';
@@ -260,8 +260,8 @@ class _InvoiceSummaryScreenState extends State<InvoiceSummaryScreen> {
                     width: double.infinity,
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: () => Navigator.of(context)
-                          .pushNamedAndRemoveUntil(
+                      onPressed: () =>
+                          Navigator.of(context).pushNamedAndRemoveUntil(
                         AppRoutes.providerHome,
                         (Route<dynamic> _) => false,
                       ),
@@ -275,7 +275,7 @@ class _InvoiceSummaryScreenState extends State<InvoiceSummaryScreen> {
                       ),
                       child: Text(
                         AppL10n.tr('Back to Home'),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.w800,
                         ),

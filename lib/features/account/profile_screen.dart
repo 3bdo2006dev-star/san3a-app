@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -25,9 +25,8 @@ class ProfileScreen extends StatelessWidget {
             listenable: controller,
             builder: (BuildContext context, _) {
               final UserProfile p = controller.profile;
-              final String rawName = p.firstName.isNotEmpty
-                  ? p.firstName
-                  : 'Youssef';
+              final String rawName =
+                  p.firstName.isNotEmpty ? p.firstName : 'Youssef';
               final String displayName =
                   AppL10n.isAr && rawName == 'Youssef' ? 'يوسف' : rawName;
 
@@ -84,9 +83,7 @@ class ProfileScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                p.phone.isNotEmpty
-                                    ? p.phone
-                                    : '+20 1064634660',
+                                p.phone.isNotEmpty ? p.phone : '+20 1064634660',
                                 style: const TextStyle(
                                   color: Color(0xFF64748B),
                                   fontSize: 14,

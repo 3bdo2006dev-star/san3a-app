@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -38,7 +38,8 @@ class _UpdateDocumentScreenState extends State<UpdateDocumentScreen> {
     if (_pickedFile == null) {
       showMessage(
         context,
-        AppL10n.pick('Please upload a document photo first.', 'يرجى رفع صورة المستند أولاً.'),
+        AppL10n.pick('Please upload a document photo first.',
+            'يرجى رفع صورة المستند أولاً.'),
         isError: true,
       );
       return;
@@ -171,7 +172,7 @@ class _UpdateDocumentScreenState extends State<UpdateDocumentScreen> {
                 const SizedBox(height: 20),
                 Text(
                   AppL10n.pick('Upload New Photos', 'رفع صور جديدة'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,

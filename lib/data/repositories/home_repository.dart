@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/token_storage.dart';
@@ -127,7 +127,9 @@ class ApiHomeRepository implements HomeRepository {
       },
     );
     final List<Map<String, dynamic>> rows = ApiClient.extractList(res);
-    return rows.map((Map<String, dynamic> r) => HomeService.fromJson(r)).toList();
+    return rows
+        .map((Map<String, dynamic> r) => HomeService.fromJson(r))
+        .toList();
   }
 
   Future<List<Technician>> fetchProviders({
@@ -166,7 +168,8 @@ class ApiHomeRepository implements HomeRepository {
         )
         .toList();
     for (final Technician t in list) {
-      final int idx = _cachedTechnicians.indexWhere((Technician c) => c.id == t.id);
+      final int idx =
+          _cachedTechnicians.indexWhere((Technician c) => c.id == t.id);
       if (idx == -1) {
         _cachedTechnicians.add(t);
       } else {

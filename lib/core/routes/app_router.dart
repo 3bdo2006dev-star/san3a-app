@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/app_user.dart';
 import '../../data/models/booking.dart';
@@ -217,16 +217,14 @@ abstract final class AppRouter {
       case AppRoutes.myLocation:
         return _slide(
           MyLocationScreen(
-            initialLocation:
-                args is String ? args : 'El-Mahmoudeya, Beheira',
+            initialLocation: args is String ? args : 'El-Mahmoudeya, Beheira',
           ),
           settings,
         );
       case AppRoutes.selectLocation:
         return _slide(
           SelectLocationScreen(
-            initialLocation:
-                args is String ? args : 'El-Mahmoudeya, Beheira',
+            initialLocation: args is String ? args : 'El-Mahmoudeya, Beheira',
           ),
           settings,
         );

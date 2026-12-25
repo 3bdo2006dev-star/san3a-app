@@ -156,6 +156,7 @@ class Booking {
       isCompleted: statusStr == 'completed',
       isCancelled: statusStr == 'cancelled',
       price: amount,
+      userRating: (json['rev_rating'] as num?)?.toInt(),
       paymentMethod: json['pay_payment_method'] as String?,
       paymentStatus: json['pay_payment_status'] as String?,
       service: HomeService.fromJson(<String, dynamic>{

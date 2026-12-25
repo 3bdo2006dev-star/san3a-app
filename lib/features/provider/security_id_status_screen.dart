@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -203,7 +203,8 @@ class _SecurityIdStatusScreenState extends State<SecurityIdStatusScreen> {
                                       ? Icons.camera_alt_rounded
                                       : Icons.badge_rounded,
                                   title: _docLabel(type),
-                                  subtitle: (d['pd_created_at'] as String?) ?? '',
+                                  subtitle:
+                                      (d['pd_created_at'] as String?) ?? '',
                                   status: status,
                                 );
                               },
@@ -304,9 +305,8 @@ class _DocRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: approved
-                  ? const Color(0xFF0E4F39)
-                  : const Color(0xFF423A1A),
+              color:
+                  approved ? const Color(0xFF0E4F39) : const Color(0xFF423A1A),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(

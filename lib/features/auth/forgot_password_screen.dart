@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -177,7 +177,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Text(
-                          AppL10n.pick('Remember password? ', 'تذكرت كلمة المرور؟ '),
+                          AppL10n.pick(
+                              'Remember password? ', 'تذكرت كلمة المرور؟ '),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 14,
@@ -187,7 +188,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           onTap: () => Navigator.of(context).pop(),
                           child: Text(
                             AppL10n.tr('Log In'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.primary,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,

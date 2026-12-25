@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/widgets/san3a_background.dart';
@@ -59,7 +59,9 @@ class _SplashScreenState extends State<SplashScreen>
       }
       unawaited(ChatController.instance.loadThreads());
       Navigator.of(context).pushReplacementNamed(
-        user.role == UserRole.provider ? AppRoutes.providerHome : AppRoutes.home,
+        user.role == UserRole.provider
+            ? AppRoutes.providerHome
+            : AppRoutes.home,
       );
     } else {
       Navigator.of(context).pushReplacementNamed(AppRoutes.appLanguage);

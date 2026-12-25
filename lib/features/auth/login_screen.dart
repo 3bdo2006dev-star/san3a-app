@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -73,7 +73,8 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       AccountController.instance.syncFromUser(user);
-      unawaited(AccountController.instance.loadFromBackend().catchError((_) {}));
+      unawaited(
+          AccountController.instance.loadFromBackend().catchError((_) {}));
       if (user.role == UserRole.customer) {
         unawaited(BookingsController.instance.load().catchError((_) {}));
       }
@@ -131,10 +132,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 6),
                   Text.rich(
                     TextSpan(
-                      style: const TextStyle(color: Colors.white, fontSize: 15.5),
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 15.5),
                       children: <InlineSpan>[
                         TextSpan(
-                          text: AppL10n.pick('Welcome back to ', 'أهلا بكم مجدداً في '),
+                          text: AppL10n.pick(
+                              'Welcome back to ', 'أهلا بكم مجدداً في '),
                         ),
                         const TextSpan(
                           text: 'SAN3A',
@@ -244,7 +247,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             arguments: widget.role,
                           ),
                           child: Text(
-                            AppL10n.pick('Create new account', 'إنشاء حساب جديد'),
+                            AppL10n.pick(
+                                'Create new account', 'إنشاء حساب جديد'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14.5,

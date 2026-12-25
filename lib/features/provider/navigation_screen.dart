@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -285,7 +285,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
                       ),
                       child: Text(
                         AppL10n.pick('Arrived at Location', 'تم الوصول للموقع'),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.w800,
                         ),

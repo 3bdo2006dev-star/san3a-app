@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Typography scale used across both Light and Dark themes.
 abstract final class AppTypography {
@@ -7,15 +7,15 @@ abstract final class AppTypography {
     required Color secondary,
   }) {
     final TextTheme base = ThemeData.light().textTheme.apply(
-          fontFamily: 'Cairo',
-          fontFamilyFallback: const <String>[
-            'Cairo',
-            'Tajawal',
-            'Segoe UI',
-            'Arial',
-            'sans-serif',
-          ],
-        );
+      fontFamily: 'Cairo',
+      fontFamilyFallback: const <String>[
+        'Cairo',
+        'Tajawal',
+        'Segoe UI',
+        'Arial',
+        'sans-serif',
+      ],
+    );
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(
         fontSize: 40,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
@@ -72,7 +72,8 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                     const San3aBackButton(),
                     Expanded(
                       child: Text(
-                        AppL10n.pick('Set Service Budget', 'تحديد ميزانية الخدمة'),
+                        AppL10n.pick(
+                            'Set Service Budget', 'تحديد ميزانية الخدمة'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.white,
@@ -141,7 +142,7 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                 const SizedBox(height: 24),
                 Text(
                   AppL10n.pick('Your Offered Budget', 'الميزانية المقترحة'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
@@ -228,7 +229,8 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                           Text(
                             _aiQuote != null
                                 ? _aiQuote!.rangeLabel(isArabic: AppL10n.isAr)
-                                : AppL10n.pick('200 - 300 EGP', '٢٠٠ - ٣٠٠ ج.م'),
+                                : AppL10n.pick(
+                                    '200 - 300 EGP', '٢٠٠ - ٣٠٠ ج.م'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14,

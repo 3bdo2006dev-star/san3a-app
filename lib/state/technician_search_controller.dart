@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/models/home_data.dart';
@@ -14,6 +16,9 @@ class TechnicianSearchController extends ChangeNotifier {
 
   SearchStatus _status = SearchStatus.loading;
   HomeData? _data;
+  List<Technician>? _remoteResults;
+  bool _isSearchingRemote = false;
+  Timer? _debounce;
   String _query = '';
   String? _categoryId;
   bool _disposed = false;
@@ -24,9 +29,12 @@ class TechnicianSearchController extends ChangeNotifier {
   String get query => _query;
   String? get categoryId => _categoryId;
   bool get hasCriteria => _query.isNotEmpty || _categoryId != null;
+  bool get isSearching => _isSearchingRemote;
 
   List<Technician> get results {
     if (!hasCriteria) return const <Technician>[];
+    if (_remoteResults != null) return _remoteResults!;
+
     final List<String> words = _query.toLowerCase().split(RegExp(r'\s+'))
       ..removeWhere((String word) => word.isEmpty);
 
@@ -69,18 +77,66 @@ class TechnicianSearchController extends ChangeNotifier {
 
   void setQuery(String value) {
     _query = value.trim();
+    _scheduleRemoteSearch();
     _notify();
   }
 
   void toggleCategory(String id) {
     _categoryId = _categoryId == id ? null : id;
+    _scheduleRemoteSearch(immediate: true);
     _notify();
   }
 
   void clear() {
+    _debounce?.cancel();
     _query = '';
     _categoryId = null;
+    _remoteResults = null;
+    _isSearchingRemote = false;
     _notify();
+  }
+
+  void _scheduleRemoteSearch({bool immediate = false}) {
+    _debounce?.cancel();
+    final HomeRepository repo = _repository;
+    if (repo is! ApiHomeRepository) return;
+    if (!hasCriteria) {
+      _remoteResults = null;
+      _isSearchingRemote = false;
+      return;
+    }
+    if (immediate) {
+      _runRemoteSearch(repo);
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      _runRemoteSearch(repo);
+    });
+  }
+
+  Future<void> _runRemoteSearch(ApiHomeRepository repo) async {
+    final String snapshotQuery = _query;
+    final String? snapshotCat = _categoryId;
+    _isSearchingRemote = true;
+    _notify();
+    try {
+      final List<Technician> list = await repo.fetchProviders(
+        categorySlug: snapshotCat,
+        search: snapshotQuery.isNotEmpty ? snapshotQuery : null,
+        limit: 40,
+      );
+      if (_disposed || snapshotQuery != _query || snapshotCat != _categoryId) {
+        return;
+      }
+      _remoteResults = list;
+    } catch (_) {
+      // Keep local fallback results if network search fails
+    } finally {
+      if (!_disposed && snapshotQuery == _query && snapshotCat == _categoryId) {
+        _isSearchingRemote = false;
+        _notify();
+      }
+    }
   }
 
   void _notify() {
@@ -89,6 +145,7 @@ class TechnicianSearchController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _disposed = true;
     super.dispose();
   }

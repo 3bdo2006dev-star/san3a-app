@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -127,100 +127,100 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     return RefreshIndicator(
                       onRefresh: controller.loadThreads,
                       child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
-                      itemCount: threads.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (BuildContext context, int i) {
-                        final ChatThread thread = threads[i];
-                        return GestureDetector(
-                          onTap: () {
-                            controller.markRead(thread.id);
-                            Navigator.of(context).pushNamed(
-                              AppRoutes.chatRoom,
-                              arguments: thread,
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 16,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                const San3aTechAvatar(size: 52),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        AppL10n.isAr &&
-                                                thread.technicianName ==
-                                                    'Ahmed Hassan'
-                                            ? 'أحمد حسن'
-                                            : thread.technicianName,
-                                        style: const TextStyle(
-                                          color: Color(0xFF0F2A23),
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        AppL10n.tr(thread.lastMessage),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Color(0xFF64748B),
-                                          fontSize: 13.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: <Widget>[
-                                    Text(
-                                      _formatTime(thread.updatedAt),
-                                      style: const TextStyle(
-                                        color: Color(0xFF94A3B8),
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    if (thread.unreadCount > 0)
-                                      Container(
-                                        width: 22,
-                                        height: 22,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.primary,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          '${thread.unreadCount}',
+                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+                        itemCount: threads.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (BuildContext context, int i) {
+                          final ChatThread thread = threads[i];
+                          return GestureDetector(
+                            onTap: () {
+                              controller.markRead(thread.id);
+                              Navigator.of(context).pushNamed(
+                                AppRoutes.chatRoom,
+                                arguments: thread,
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 16,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: Row(
+                                children: <Widget>[
+                                  const San3aTechAvatar(size: 52),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          AppL10n.isAr &&
+                                                  thread.technicianName ==
+                                                      'Ahmed Hassan'
+                                              ? 'أحمد حسن'
+                                              : thread.technicianName,
                                           style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 11.5,
+                                            color: Color(0xFF0F2A23),
+                                            fontSize: 16,
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          AppL10n.tr(thread.lastMessage),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xFF64748B),
+                                            fontSize: 13.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: <Widget>[
+                                      Text(
+                                        _formatTime(thread.updatedAt),
+                                        style: const TextStyle(
+                                          color: Color(0xFF94A3B8),
+                                          fontSize: 12,
+                                        ),
                                       ),
-                                  ],
-                                ),
-                              ],
+                                      const SizedBox(height: 6),
+                                      if (thread.unreadCount > 0)
+                                        Container(
+                                          width: 22,
+                                          height: 22,
+                                          decoration: const BoxDecoration(
+                                            color: AppColors.primary,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            '${thread.unreadCount}',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
                     );
                   },
                 ),

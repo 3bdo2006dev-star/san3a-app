@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -65,8 +65,8 @@ class BookingConfirmedScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 54,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.of(context)
-                        .pushNamedAndRemoveUntil(
+                    onPressed: () =>
+                        Navigator.of(context).pushNamedAndRemoveUntil(
                       AppRoutes.home,
                       (Route<dynamic> _) => false,
                       arguments: 1,
@@ -81,7 +81,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                     ),
                     child: Text(
                       AppL10n.tr('Track Order'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -93,8 +93,8 @@ class BookingConfirmedScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 54,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.of(context)
-                        .pushNamedAndRemoveUntil(
+                    onPressed: () =>
+                        Navigator.of(context).pushNamedAndRemoveUntil(
                       AppRoutes.home,
                       (Route<dynamic> _) => false,
                       arguments: 0,
@@ -109,7 +109,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                     ),
                     child: Text(
                       AppL10n.tr('Back to Home'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.w700,
                       ),

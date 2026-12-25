@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'service_category.dart';
 
@@ -61,13 +61,19 @@ class HomeService {
 
   static String _inferCategory(String name, int? scId) {
     final String lower = name.toLowerCase();
-    if (lower.contains('plumb') || lower.contains('leak') || lower.contains('pipe')) {
+    if (lower.contains('plumb') ||
+        lower.contains('leak') ||
+        lower.contains('pipe')) {
       return 'plumbing';
     }
-    if (lower.contains('electr') || lower.contains('fan') || lower.contains('outlet')) {
+    if (lower.contains('electr') ||
+        lower.contains('fan') ||
+        lower.contains('outlet')) {
       return 'electrical';
     }
-    if (lower.contains('carpen') || lower.contains('door') || lower.contains('furniture')) {
+    if (lower.contains('carpen') ||
+        lower.contains('door') ||
+        lower.contains('furniture')) {
       return 'carpentry';
     }
     if (lower.contains('paint')) return 'painting';

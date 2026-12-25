@@ -1,7 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/network/api_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/feedback_helper.dart';
 import '../../core/widgets/san3a_background.dart';
@@ -23,6 +26,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _phone;
   late final TextEditingController _email;
   bool _saving = false;
+  Uint8List? _avatarBytes;
 
   @override
   void initState() {
@@ -51,10 +55,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       imageQuality: 85,
     );
     if (file == null || !mounted) return;
-    setState(() => _saving = true);
+    final Uint8List bytes = await file.readAsBytes();
+    setState(() {
+      _saving = true;
+      _avatarBytes = bytes;
+    });
     try {
       final String url =
-          await ApiAccountRepository.instance.uploadAvatar(file.path);
+          await ApiAccountRepository.instance.uploadAvatar(file);
       final UserProfile current = AccountController.instance.profile;
       AccountController.instance.updateProfile(
         current.copyWith(profileImage: url),
@@ -126,19 +134,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Center(
                   child: Stack(
                     children: <Widget>[
-                      CircleAvatar(
-                        radius: 44,
-                        backgroundColor: AppColors.primary,
-                        child: Text(
-                          _name.text.isNotEmpty
-                              ? _name.text[0].toUpperCase()
-                              : 'Y',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                      Builder(
+                        builder: (BuildContext context) {
+                          final String imgUrl = ApiConfig.resolveMediaUrl(
+                            AccountController.instance.profile.profileImage,
+                          );
+                          ImageProvider? bgImage;
+                          if (_avatarBytes != null) {
+                            bgImage = MemoryImage(_avatarBytes!);
+                          } else if (imgUrl.isNotEmpty) {
+                            bgImage = NetworkImage(imgUrl);
+                          }
+                          return CircleAvatar(
+                            radius: 44,
+                            backgroundColor: AppColors.primary,
+                            backgroundImage: bgImage,
+                            child: bgImage == null
+                                ? Text(
+                                    _name.text.isNotEmpty
+                                        ? _name.text[0].toUpperCase()
+                                        : 'Y',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  )
+                                : null,
+                          );
+                        },
                       ),
                       PositionedDirectional(
                         end: 0,

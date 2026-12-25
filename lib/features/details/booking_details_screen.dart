@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_localizations.dart';
@@ -45,8 +45,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   }
 
   Future<void> _openReport() async {
-    final QuoteDecision? decision =
-        await Navigator.pushNamed<QuoteDecision>(
+    final QuoteDecision? decision = await Navigator.pushNamed<QuoteDecision>(
       context,
       AppRoutes.inspectionReport,
       arguments: _booking,
@@ -63,7 +62,8 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
       context: context,
       builder: (BuildContext ctx) => StatefulBuilder(
         builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
-          title: Text(AppL10n.pick('Rate completed service', 'تقييم الخدمة المكتملة')),
+          title: Text(
+              AppL10n.pick('Rate completed service', 'تقييم الخدمة المكتملة')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -163,8 +163,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   Future<void> _openChat() async {
     if (_booking.boId == null) return;
     try {
-      final ChatThread thread =
-          await ChatController.instance.openBookingThread(
+      final ChatThread thread = await ChatController.instance.openBookingThread(
         boId: _booking.boId!,
         peerName: _booking.provider,
         profession: _booking.service.name,
@@ -231,7 +230,8 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
           AppL10n.tr(_booking.service.name),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
-        Text(AppL10n.pick('Booking #${_booking.id}', 'طلب رقم #${_booking.id}')),
+        Text(
+            AppL10n.pick('Booking #${_booking.id}', 'طلب رقم #${_booking.id}')),
         const SizedBox(height: AppSpacing.md),
         Align(
           alignment: AlignmentDirectional.centerStart,

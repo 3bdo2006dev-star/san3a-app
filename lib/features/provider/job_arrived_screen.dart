@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -289,7 +289,7 @@ class _JobArrivedScreenState extends State<JobArrivedScreen> {
                     icon: const Icon(Icons.play_arrow_rounded),
                     label: Text(
                       AppL10n.tr('Start Job'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                       ),

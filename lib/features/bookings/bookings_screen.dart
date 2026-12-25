@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/feedback_helper.dart';
 import '../../core/widgets/san3a_background.dart';
 import '../../core/widgets/san3a_tech_avatar.dart';
 import '../../data/models/booking.dart';
@@ -69,8 +70,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                           child: _TabPill(
                             label: AppL10n.tr('Upcoming'),
                             active: !_showCompleted,
-                            onTap: () =>
-                                setState(() => _showCompleted = false),
+                            onTap: () => setState(() => _showCompleted = false),
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -151,9 +151,7 @@ class _UpcomingList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Booking> items = upcoming.isNotEmpty
-        ? upcoming
-        : <Booking>[];
+    final List<Booking> items = upcoming.isNotEmpty ? upcoming : <Booking>[];
 
     if (items.isEmpty) {
       return ListView(
@@ -292,7 +290,8 @@ class _CompletedList extends StatelessWidget {
             height: 280,
             child: Center(
               child: Text(
-                AppL10n.pick('No completed orders yet', 'لا توجد طلبات مكتملة بعد'),
+                AppL10n.pick(
+                    'No completed orders yet', 'لا توجد طلبات مكتملة بعد'),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.78),
                   fontSize: 15,
@@ -392,13 +391,80 @@ class _CompletedList extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
-                        b.schedule,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 13,
+                      Expanded(
+                        child: Text(
+                          b.schedule,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 13,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      if (b.userRating != null)
+                        Container(
+                          margin: const EdgeInsetsDirectional.only(end: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF3C7),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.star_rounded,
+                                color: Color(0xFFF59E0B),
+                                size: 15,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '${b.userRating}/5',
+                                style: const TextStyle(
+                                  color: Color(0xFF92400E),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else if (b.boId != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: OutlinedButton.icon(
+                            onPressed: () => _openRateDialog(context, b),
+                            icon: const Icon(
+                              Icons.star_rounded,
+                              size: 16,
+                              color: Color(0xFFF59E0B),
+                            ),
+                            label: Text(
+                              AppL10n.pick('Rate (5★)', 'تقييم (5★)'),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0F2A23),
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              minimumSize: const Size(0, 32),
+                              side: const BorderSide(color: Color(0xFFF59E0B)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
                       Text(
                         priceStr,
                         style: const TextStyle(
@@ -416,5 +482,89 @@ class _CompletedList extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _openRateDialog(BuildContext context, Booking booking) async {
+    int selectedStars = 5;
+    final TextEditingController commentCtrl = TextEditingController();
+    final int? stars = await showDialog<int>(
+      context: context,
+      builder: (BuildContext ctx) => StatefulBuilder(
+        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
+          title: Text(
+            AppL10n.pick('Rate Craftsman', 'تقييم الحرفي'),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                booking.provider ?? AppL10n.pick('Craftsman', 'الحرفي'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List<Widget>.generate(5, (int idx) {
+                  final int star = idx + 1;
+                  return IconButton(
+                    onPressed: () => setDialogState(() => selectedStars = star),
+                    icon: Icon(
+                      star <= selectedStars
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
+                      color: const Color(0xFFF59E0B),
+                      size: 32,
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: commentCtrl,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  hintText: AppL10n.pick(
+                    'Write a short review (optional)...',
+                    'اكتب تعليقاً قصيراً (اختياري)...',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppL10n.pick('Cancel', 'إلغاء')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, selectedStars),
+              child: Text(AppL10n.pick('Submit Rating', 'إرسال التقييم')),
+            ),
+          ],
+        ),
+      ),
+    );
+    final String comment = commentCtrl.text.trim();
+    commentCtrl.dispose();
+    if (stars == null || booking.boId == null || !context.mounted) return;
+    try {
+      await BookingsController.instance.submitReview(
+        booking.boId!,
+        rating: stars,
+        comment: comment.isNotEmpty ? comment : null,
+      );
+      BookingsController.instance.saveBooking(booking.withRating(stars));
+      if (!context.mounted) return;
+      showMessage(
+        context,
+        AppL10n.pick(
+          'Thank you! Submitted $stars★ rating.',
+          'شكراً لك! تم إرسال تقييمك ($stars★) بنجاح.',
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      showMessage(context, e.toString(), isError: true);
+    }
   }
 }

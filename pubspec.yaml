@@ -15,6 +15,7 @@ dependencies:
   socket_io_client: ^3.0.2
   image_picker: ^1.1.2
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/egypt_governorates.dart';
@@ -89,9 +89,9 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
             double.tryParse((dash['sr_avg_rating'] ?? '4.9').toString()) ?? 4.9;
         if (area != null) {
           _city = (area['city'] as String?) ?? _city;
-          _coverageKm =
-              double.tryParse((area['radius_km'] ?? '10').toString())?.round() ??
-                  10;
+          _coverageKm = double.tryParse((area['radius_km'] ?? '10').toString())
+                  ?.round() ??
+              10;
         }
         _pendingRequests = pending;
         _todaySchedule = rawSched
@@ -161,7 +161,8 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
       if (!mounted) return;
       await _loadDashboard();
       if (!mounted) return;
-      await Navigator.of(context).pushNamed(AppRoutes.activeJob, arguments: booking);
+      await Navigator.of(context)
+          .pushNamed(AppRoutes.activeJob, arguments: booking);
       if (mounted) await _loadDashboard();
     } catch (e) {
       if (mounted) showMessage(context, e.toString(), isError: true);
@@ -354,7 +355,8 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                         'Verification status: $_verificationStatus. You can go online once approved by admin.',
                         'حالة التوثيق: $_verificationStatus. يمكنك استقبال الطلبات بعد الموافقة.',
                       ),
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 12.5),
                     ),
                   ),
                 ],
@@ -729,10 +731,10 @@ class _TopPendingRequestCard extends StatelessWidget {
     final String l = rawL == '-' ? '' : rawL;
     final String client = '$f $l'.trim();
     final String initial = client.isNotEmpty ? client[0].toUpperCase() : 'C';
-    final String serviceName =
-        (request['se_name'] as String?) ?? 'Service';
-    final String rawCity =
-        (request['ad_city'] as String?) ?? (request['ad_area'] as String?) ?? '';
+    final String serviceName = (request['se_name'] as String?) ?? 'Service';
+    final String rawCity = (request['ad_city'] as String?) ??
+        (request['ad_area'] as String?) ??
+        '';
     final String governorate = rawCity.isNotEmpty
         ? EgyptGovernorates.findByName(rawCity).localizedName
         : AppL10n.pick('Cairo', 'القاهرة');
@@ -775,7 +777,9 @@ class _TopPendingRequestCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        client.isNotEmpty ? client : AppL10n.pick('Client', 'العميل'),
+                        client.isNotEmpty
+                            ? client
+                            : AppL10n.pick('Client', 'العميل'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,

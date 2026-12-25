@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/egypt_governorates.dart';
@@ -316,7 +316,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         const SizedBox(height: 4),
                         GestureDetector(
-                          onTap: () => Navigator.of(context).pushReplacementNamed(
+                          onTap: () =>
+                              Navigator.of(context).pushReplacementNamed(
                             AppRoutes.login,
                             arguments: widget.role,
                           ),

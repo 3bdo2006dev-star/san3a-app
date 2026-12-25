@@ -1,11 +1,21 @@
-import { Router } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import { DbClient, pool } from '../../config/database';
 import { authenticate } from '../../middleware/auth.middleware';
 import { Errors } from '../../utils/errors';
 import { sendSuccess } from '../../utils/response';
 import { storageProvider, uploadMiddleware } from './storage.service';
 
-const ALLOWED_FOLDERS = new Set(['avatars', 'requests', 'chat', 'complaints']);
+const ALLOWED_FOLDERS = new Set(['avatars', 'portfolio', 'requests', 'chat', 'complaints']);
+const PUBLIC_MEDIA_FOLDERS = new Set(['avatars', 'portfolio']);
+
+function optionalAuthForPublicMedia(req: Request, res: Response, next: NextFunction) {
+  const raw = (req.params as unknown as Record<string, string>)[0] ?? '';
+  const folder = raw.split('/').filter(Boolean)[0] ?? '';
+  if (PUBLIC_MEDIA_FOLDERS.has(folder)) {
+    return next();
+  }
+  return authenticate(req, res, next);
+}
 
 export function createUploadsRouter(db: DbClient = pool): Router {
   const router = Router();
@@ -17,7 +27,7 @@ export function createUploadsRouter(db: DbClient = pool): Router {
       }
       const folder = String(req.body?.folder ?? 'requests');
       if (!ALLOWED_FOLDERS.has(folder)) {
-        return next(Errors.unprocessable('INVALID_FOLDER', 'Folder must be avatars, requests, chat, or complaints'));
+        return next(Errors.unprocessable('INVALID_FOLDER', 'Folder must be avatars, portfolio, requests, chat, or complaints'));
       }
       const saved = await storageProvider.save(folder, req.user!.sub, req.file.buffer, req.file.mimetype);
       sendSuccess(res, { file_key: saved.fileKey, url: saved.url, size: saved.size }, 'File uploaded', 201);
@@ -26,7 +36,7 @@ export function createUploadsRouter(db: DbClient = pool): Router {
     }
   });
 
-  router.get('/files/*', authenticate, async (req, res, next) => {
+  router.get('/files/*', optionalAuthForPublicMedia, async (req, res, next) => {
     try {
       const raw = (req.params as unknown as Record<string, string>)[0] ?? '';
       const fileKey = raw;
@@ -35,13 +45,14 @@ export function createUploadsRouter(db: DbClient = pool): Router {
         return next(Errors.badRequest('INVALID_FILE_KEY', 'Invalid file key'));
       }
       const [folder, ownerSegment] = parts;
-      const user = req.user!;
+      const user = req.user;
 
       if (folder === 'provider_documents') {
-        if (user.role !== 'admin' && String(user.sr_id) !== ownerSegment) {
+        if (!user || (user.role !== 'admin' && String(user.sr_id) !== ownerSegment)) {
           return next(Errors.forbidden('FORBIDDEN', 'You are not authorized to access this private document'));
         }
       } else if (folder === 'bookings') {
+        if (!user) return next(Errors.unauthorized());
         if (user.role !== 'admin') {
           const bookingId = Number(ownerSegment);
           const { rows } = await db.query(
@@ -55,7 +66,7 @@ export function createUploadsRouter(db: DbClient = pool): Router {
           }
         }
       } else if (folder === 'complaints') {
-        if (user.role !== 'admin' && String(user.sub) !== ownerSegment) {
+        if (!user || (user.role !== 'admin' && String(user.sub) !== ownerSegment)) {
           return next(Errors.forbidden('FORBIDDEN', 'You are not authorized to access this attachment'));
         }
       }

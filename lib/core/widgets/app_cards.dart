@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
@@ -142,9 +142,8 @@ class ProviderCard extends StatelessWidget {
                   width: AppSpacing.md,
                   height: AppSpacing.md,
                   decoration: BoxDecoration(
-                    color: isOnline
-                        ? AppColors.success
-                        : scheme.onSurfaceVariant,
+                    color:
+                        isOnline ? AppColors.success : scheme.onSurfaceVariant,
                     shape: BoxShape.circle,
                     border: Border.all(color: scheme.surface, width: 2),
                   ),
@@ -194,7 +193,8 @@ class ProviderCard extends StatelessWidget {
                       const Spacer(),
                       Text(
                         'From $priceFrom ${AppConstants.currency}',
-                        style: text.labelMedium?.copyWith(color: scheme.primary),
+                        style:
+                            text.labelMedium?.copyWith(color: scheme.primary),
                       ),
                     ],
                   ],

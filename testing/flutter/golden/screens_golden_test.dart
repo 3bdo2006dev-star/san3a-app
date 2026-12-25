@@ -7,7 +7,7 @@
 // (the default test font Ahem would render every glyph as a box).
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:san3a/core/theme/app_theme.dart';
@@ -47,12 +47,14 @@ void main() {
       'C:/Windows/Fonts/segoeui.ttf', // Arabic-capable fallback
       'C:/Windows/Fonts/segoeuib.ttf',
     ]);
-    await _loadFont('MaterialIcons', <String>['$_sdkFonts/materialicons-regular.otf']);
+    await _loadFont(
+        'MaterialIcons', <String>['$_sdkFonts/materialicons-regular.otf']);
   });
 
   final ThemeData theme = AppTheme.light.copyWith(
     textTheme: AppTheme.light.textTheme.apply(fontFamily: 'Roboto'),
-    primaryTextTheme: AppTheme.light.primaryTextTheme.apply(fontFamily: 'Roboto'),
+    primaryTextTheme:
+        AppTheme.light.primaryTextTheme.apply(fontFamily: 'Roboto'),
   );
 
   Future<void> capture(
@@ -150,7 +152,8 @@ void main() {
   testWidgets('golden: categories', (WidgetTester t) async {
     await capture(
       t,
-      const CategoriesScreen(repository: MockHomeRepository(delay: Duration.zero)),
+      const CategoriesScreen(
+          repository: MockHomeRepository(delay: Duration.zero)),
       '11_categories.png',
       settle: false,
     );

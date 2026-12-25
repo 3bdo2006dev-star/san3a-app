@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// "Don't have an account? Sign Up" style footer row.
 class AuthFooterLink extends StatelessWidget {

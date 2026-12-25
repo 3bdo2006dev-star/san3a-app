@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -145,9 +145,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
       itemBuilder: (BuildContext context, int i) {
         final Map<String, dynamic> r = _pending[i];
         final String title = (r['se_name'] as String?) ?? 'Service';
-        final String area = (r['ad_area'] as String?) ??
-            (r['ad_city'] as String?) ??
-            'Nearby';
+        final String area =
+            (r['ad_area'] as String?) ?? (r['ad_city'] as String?) ?? 'Nearby';
         final String budget = r['seq_budget_min'] != null
             ? '${r['seq_budget_min']} EGP'
             : 'Open Budget';
@@ -176,7 +175,8 @@ class _ProviderRequestsScreenState extends State<ProviderRequestsScreen> {
             height: 240,
             child: Center(
               child: Text(
-                AppL10n.pick('No completed jobs yet.', 'لا توجد أعمال مكتملة بعد.'),
+                AppL10n.pick(
+                    'No completed jobs yet.', 'لا توجد أعمال مكتملة بعد.'),
                 style: const TextStyle(color: Colors.white70),
               ),
             ),

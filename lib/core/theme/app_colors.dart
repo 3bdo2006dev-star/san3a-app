@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centralized color palette for SAN3A (no raw Color(0xFF...) inside widgets).
 abstract final class AppColors {

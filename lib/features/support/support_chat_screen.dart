@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
@@ -145,7 +145,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                           children: <Widget>[
                             Container(
                               constraints: BoxConstraints(
-                                maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                                maxWidth:
+                                    MediaQuery.sizeOf(context).width * 0.75,
                               ),
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
@@ -232,9 +233,10 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                               ? const Color(0xFF0B3A2A)
                               : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(26),
-                          border: Theme.of(context).brightness == Brightness.dark
-                              ? Border.all(color: AppColors.emeraldBorder)
-                              : null,
+                          border:
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? Border.all(color: AppColors.emeraldBorder)
+                                  : null,
                         ),
                         child: Row(
                           children: <Widget>[
@@ -242,10 +244,10 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                               child: TextField(
                                 controller: _ctrl,
                                 onSubmitted: _send,
-                                cursorColor:
-                                    Theme.of(context).brightness == Brightness.dark
-                                        ? Colors.white
-                                        : const Color(0xFF0F2A23),
+                                cursorColor: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : const Color(0xFF0F2A23),
                                 style: TextStyle(
                                   color: Theme.of(context).brightness ==
                                           Brightness.dark

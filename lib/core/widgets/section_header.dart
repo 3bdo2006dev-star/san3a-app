@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Section header row with optional action button (e.g. "See all").
 class SectionHeader extends StatelessWidget {
@@ -21,8 +21,7 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
-        if (label != null)
-          TextButton(onPressed: onAction, child: Text(label)),
+        if (label != null) TextButton(onPressed: onAction, child: Text(label)),
       ],
     );
   }

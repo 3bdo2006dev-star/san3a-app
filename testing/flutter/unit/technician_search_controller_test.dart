@@ -1,6 +1,6 @@
 // Unit tests for lib/state/technician_search_controller.dart using a fake repository.
 // Run: flutter test testing/flutter/unit/technician_search_controller_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:san3a/data/models/home_data.dart';
 import 'package:san3a/data/models/offer.dart';
@@ -27,7 +27,10 @@ Technician _tech(String id, String name, String cat, double km) => Technician(
 
 final HomeData _data = HomeData(
   location: 'Cairo',
-  categories: <ServiceCategory>[_cat('plumbing', 'Plumbing'), _cat('cleaning', 'Cleaning')],
+  categories: <ServiceCategory>[
+    _cat('plumbing', 'Plumbing'),
+    _cat('cleaning', 'Cleaning')
+  ],
   offers: const <Offer>[],
   technicians: <Technician>[
     _tech('1', 'Ahmed Plumber', 'plumbing', 4.0),
@@ -53,7 +56,8 @@ class _FakeHomeRepository implements HomeRepository {
 
 void main() {
   test('load() sets ready and exposes categories', () async {
-    final TechnicianSearchController c = TechnicianSearchController(_FakeHomeRepository());
+    final TechnicianSearchController c =
+        TechnicianSearchController(_FakeHomeRepository());
     expect(c.status, SearchStatus.loading);
     await c.load();
     expect(c.status, SearchStatus.ready);
@@ -68,14 +72,16 @@ void main() {
   });
 
   test('no criteria returns no results', () async {
-    final TechnicianSearchController c = TechnicianSearchController(_FakeHomeRepository());
+    final TechnicianSearchController c =
+        TechnicianSearchController(_FakeHomeRepository());
     await c.load();
     expect(c.hasCriteria, isFalse);
     expect(c.results, isEmpty);
   });
 
   test('query filters by name/profession and sorts by distance', () async {
-    final TechnicianSearchController c = TechnicianSearchController(_FakeHomeRepository());
+    final TechnicianSearchController c =
+        TechnicianSearchController(_FakeHomeRepository());
     await c.load();
     c.setQuery('mostafa');
     expect(c.results.map((Technician t) => t.id), <String>['3']);
@@ -83,11 +89,13 @@ void main() {
     expect(c.results, isEmpty); // every word must match
     c.setQuery('');
     c.setQuery('a'); // matches all three names
-    expect(c.results.map((Technician t) => t.id).toList(), <String>['2', '3', '1']);
+    expect(c.results.map((Technician t) => t.id).toList(),
+        <String>['2', '3', '1']);
   });
 
   test('toggleCategory filters and toggles off', () async {
-    final TechnicianSearchController c = TechnicianSearchController(_FakeHomeRepository());
+    final TechnicianSearchController c =
+        TechnicianSearchController(_FakeHomeRepository());
     await c.load();
     c.setQuery('a');
     c.toggleCategory('plumbing');
@@ -98,7 +106,8 @@ void main() {
   });
 
   test('clear() resets query and category', () async {
-    final TechnicianSearchController c = TechnicianSearchController(_FakeHomeRepository());
+    final TechnicianSearchController c =
+        TechnicianSearchController(_FakeHomeRepository());
     await c.load();
     c.setQuery('x');
     c.toggleCategory('cleaning');

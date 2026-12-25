@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/egypt_governorates.dart';
@@ -38,7 +38,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     super.initState();
     if (widget.thread.convId != null) {
       RealtimeService.instance.joinConversation(widget.thread.convId!);
-      ChatController.instance.loadMessages(widget.thread).then((_) => _scrollToBottom());
+      ChatController.instance
+          .loadMessages(widget.thread)
+          .then((_) => _scrollToBottom());
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) ChatController.instance.markRead(widget.thread.id);
@@ -351,12 +353,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
                           color: (widget.isProviderMode ||
-                                  Theme.of(context).brightness == Brightness.dark)
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark)
                               ? const Color(0xFF0B3A2A)
                               : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(26),
                           border: (widget.isProviderMode ||
-                                  Theme.of(context).brightness == Brightness.dark)
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark)
                               ? Border.all(color: AppColors.emeraldBorder)
                               : null,
                         ),

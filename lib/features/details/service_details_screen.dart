@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
@@ -16,6 +16,15 @@ class ServiceDetailsScreen extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     return DetailsPage(
       title: 'Service details',
+      action: AppButton(
+        label: 'Request service',
+        icon: Icons.send_rounded,
+        onPressed: () => Navigator.pushNamed(
+          context,
+          AppRoutes.createRequest,
+          arguments: service,
+        ),
+      ),
       children: <Widget>[
         Material(
           color: theme.colorScheme.primaryContainer,
@@ -60,15 +69,6 @@ class ServiceDetailsScreen extends StatelessWidget {
           ],
         ),
       ],
-      action: AppButton(
-        label: 'Request service',
-        icon: Icons.send_rounded,
-        onPressed: () => Navigator.pushNamed(
-          context,
-          AppRoutes.createRequest,
-          arguments: service,
-        ),
-      ),
     );
   }
 }

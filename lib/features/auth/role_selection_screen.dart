@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -186,9 +186,8 @@ class _RoleCard extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 28,
-                color: selected
-                    ? AppColors.primaryDark
-                    : const Color(0xFF94A3B8),
+                color:
+                    selected ? AppColors.primaryDark : const Color(0xFF94A3B8),
               ),
             ),
             const SizedBox(width: 14),
@@ -224,9 +223,7 @@ class _RoleCard extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: selected ? AppColors.primary : Colors.transparent,
                 border: Border.all(
-                  color: selected
-                      ? AppColors.primary
-                      : const Color(0xFFCBD5E1),
+                  color: selected ? AppColors.primary : const Color(0xFFCBD5E1),
                   width: 2,
                 ),
               ),

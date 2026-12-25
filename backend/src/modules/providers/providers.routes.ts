@@ -384,6 +384,20 @@ export function createProvidersRouter(
     }
   });
 
+  router.get('/portfolio', async (req, res, next) => {
+    try {
+      const srId = req.user!.sr_id!;
+      const raw = await redis.get(`provider:portfolio:${srId}`);
+      const photoKeys = raw ? (JSON.parse(raw) as string[]) : [];
+      sendSuccess(res, {
+        photo_keys: photoKeys,
+        urls: photoKeys.map((k) => `/api/v1/files/${k}`),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.put('/portfolio', validateBody(portfolioSchema), async (req, res, next) => {
     try {
       const srId = req.user!.sr_id!;

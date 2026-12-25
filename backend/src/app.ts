@@ -38,7 +38,11 @@ export function createApp(deps: AppDeps = {}): { app: Express; chatService: Chat
   const txRunner = deps.txRunner ?? withTransaction;
 
   const app = express();
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    })
+  );
   app.use(cors({ origin: env.CORS_ORIGIN }));
   app.use(express.json({ limit: '2mb' }));
   app.use(pinoHttp({ logger }));

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -20,7 +20,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const List<_OnboardingSlideData> _slides = <_OnboardingSlideData>[
     _OnboardingSlideData(
       title: 'Welcome to SAN3A',
-      subtitle: 'The best professionals at your service\nFast, safe, and reliable',
+      subtitle:
+          'The best professionals at your service\nFast, safe, and reliable',
       illustration: _IllustrationType.craftsman,
     ),
     _OnboardingSlideData(
@@ -247,7 +248,8 @@ class _IllustrationPainter extends CustomPainter {
     // Shoulders (dark navy)
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(c.dx, h * 0.86), width: w * 0.62, height: h * 0.34),
+        Rect.fromCenter(
+            center: Offset(c.dx, h * 0.86), width: w * 0.62, height: h * 0.34),
         const Radius.circular(42),
       ),
       Paint()..color = const Color(0xFF1D2939),
@@ -278,7 +280,8 @@ class _IllustrationPainter extends CustomPainter {
 
     // Neck & face
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(c.dx, h * 0.52), width: w * 0.11, height: h * 0.12),
+      Rect.fromCenter(
+          center: Offset(c.dx, h * 0.52), width: w * 0.11, height: h * 0.12),
       Paint()..color = const Color(0xFFFCD6AE),
     );
     canvas.drawCircle(
@@ -304,7 +307,8 @@ class _IllustrationPainter extends CustomPainter {
     canvas.drawCircle(Offset(w * 0.57, h * 0.38), 4.5, dark);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(c.dx, h * 0.455), width: w * 0.14, height: 11),
+        Rect.fromCenter(
+            center: Offset(c.dx, h * 0.455), width: w * 0.14, height: 11),
         const Radius.circular(6),
       ),
       dark,
@@ -313,7 +317,8 @@ class _IllustrationPainter extends CustomPainter {
     // Yellow hard hat
     final Paint hat = Paint()..color = const Color(0xFFF7C917);
     canvas.drawArc(
-      Rect.fromCenter(center: Offset(c.dx, h * 0.28), width: w * 0.36, height: h * 0.28),
+      Rect.fromCenter(
+          center: Offset(c.dx, h * 0.28), width: w * 0.36, height: h * 0.28),
       3.14,
       3.14,
       true,
@@ -321,21 +326,24 @@ class _IllustrationPainter extends CustomPainter {
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(c.dx, h * 0.275), width: w * 0.44, height: 14),
+        Rect.fromCenter(
+            center: Offset(c.dx, h * 0.275), width: w * 0.44, height: 14),
         const Radius.circular(7),
       ),
       Paint()..color = const Color(0xFFE5B308),
     );
     // Hat badge
     canvas.drawCircle(Offset(c.dx, h * 0.19), 9, Paint()..color = Colors.white);
-    canvas.drawCircle(Offset(c.dx, h * 0.19), 5, Paint()..color = AppColors.primary);
+    canvas.drawCircle(
+        Offset(c.dx, h * 0.19), 5, Paint()..color = AppColors.primary);
 
     // Left arm holding wrench
     final Paint armPaint = Paint()
       ..color = const Color(0xFF1D2939)
       ..strokeWidth = 22
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(w * 0.30, h * 0.72), Offset(w * 0.21, h * 0.56), armPaint);
+    canvas.drawLine(
+        Offset(w * 0.30, h * 0.72), Offset(w * 0.21, h * 0.56), armPaint);
     canvas.drawLine(
       Offset(w * 0.21, h * 0.56),
       Offset(w * 0.16, h * 0.43),
@@ -344,8 +352,10 @@ class _IllustrationPainter extends CustomPainter {
         ..strokeWidth = 10
         ..strokeCap = StrokeCap.round,
     );
-    canvas.drawCircle(Offset(w * 0.15, h * 0.41), 13, Paint()..color = const Color(0xFFCBD5E1));
-    canvas.drawCircle(Offset(w * 0.15, h * 0.41), 6, Paint()..color = AppColors.creamCircle);
+    canvas.drawCircle(Offset(w * 0.15, h * 0.41), 13,
+        Paint()..color = const Color(0xFFCBD5E1));
+    canvas.drawCircle(
+        Offset(w * 0.15, h * 0.41), 6, Paint()..color = AppColors.creamCircle);
   }
 
   void _paintShield(Canvas canvas, double w, double h) {
@@ -407,7 +417,8 @@ class _IllustrationPainter extends CustomPainter {
     canvas.rotate(-0.07);
 
     // Phone body
-    final Rect phone = Rect.fromCenter(center: Offset.zero, width: w * 0.48, height: h * 0.72);
+    final Rect phone =
+        Rect.fromCenter(center: Offset.zero, width: w * 0.48, height: h * 0.72);
     canvas.drawRRect(
       RRect.fromRectAndRadius(phone, const Radius.circular(18)),
       Paint()..color = const Color(0xFF1F2D3D),

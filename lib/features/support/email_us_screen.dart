@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -196,7 +196,7 @@ class _EmailUsScreenState extends State<EmailUsScreen> {
                 const SizedBox(height: 18),
                 Text(
                   AppL10n.pick('Attachments (Optional)', 'المرفقات (اختياري)'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

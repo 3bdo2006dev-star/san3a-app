@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -25,6 +27,7 @@ class CategoryTechniciansScreen extends StatefulWidget {
 
 class _CategoryTechniciansScreenState extends State<CategoryTechniciansScreen> {
   final TextEditingController _search = TextEditingController();
+  Timer? _debounce;
   List<Technician> _technicians = <Technician>[];
   bool _isLoading = true;
   String? _error;
@@ -35,14 +38,18 @@ class _CategoryTechniciansScreenState extends State<CategoryTechniciansScreen> {
     _load();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({String? search}) async {
     setState(() {
       _isLoading = true;
       _error = null;
     });
     try {
       final List<Technician> list = await ApiHomeRepository.instance
-          .fetchProviders(categorySlug: widget.categoryId, limit: 50);
+          .fetchProviders(
+        categorySlug: widget.categoryId,
+        search: search,
+        limit: 50,
+      );
       if (!mounted) return;
       setState(() {
         _technicians = list;
@@ -57,8 +64,17 @@ class _CategoryTechniciansScreenState extends State<CategoryTechniciansScreen> {
     }
   }
 
+  void _onSearchChanged(String value) {
+    setState(() {});
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) _load(search: value.trim());
+    });
+  }
+
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -92,7 +108,7 @@ class _CategoryTechniciansScreenState extends State<CategoryTechniciansScreen> {
                 children: <Widget>[
                   TextField(
                     controller: _search,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: _onSearchChanged,
                     style: const TextStyle(color: Color(0xFF0F2A23)),
                     decoration: InputDecoration(
                       hintText: AppL10n.pick(
@@ -130,7 +146,8 @@ class _CategoryTechniciansScreenState extends State<CategoryTechniciansScreen> {
                           const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: _load,
-                            child: Text(AppL10n.pick('Retry', 'إعادة المحاولة')),
+                            child:
+                                Text(AppL10n.pick('Retry', 'إعادة المحاولة')),
                           ),
                         ],
                       ),
@@ -227,7 +244,8 @@ class _CategoryTechniciansScreenState extends State<CategoryTechniciansScreen> {
                               ),
                               const SizedBox(width: 8),
                               ElevatedButton(
-                                onPressed: () => Navigator.of(context).pushNamed(
+                                onPressed: () =>
+                                    Navigator.of(context).pushNamed(
                                   AppRoutes.technicianDetails,
                                   arguments: <String, Object?>{
                                     'technician': t,

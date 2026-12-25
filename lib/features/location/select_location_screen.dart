@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/egypt_governorates.dart';
@@ -153,9 +153,8 @@ class _SelectLocationScreenState extends State<SelectLocationScreen> {
                       children: <Widget>[
                         Icon(
                           Icons.location_city_rounded,
-                          color: isSelected
-                              ? AppColors.primary
-                              : Colors.white70,
+                          color:
+                              isSelected ? AppColors.primary : Colors.white70,
                         ),
                         const SizedBox(width: 12),
                         Expanded(

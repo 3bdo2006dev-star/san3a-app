@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
@@ -184,7 +184,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           style: const TextStyle(color: Color(0xFF0F2A23)),
                           decoration: InputDecoration(
                             hintText: 'admin@domain.com',
-                            hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                            hintStyle:
+                                const TextStyle(color: Color(0xFF94A3B8)),
                             filled: true,
                             fillColor: Colors.white,
                             border: OutlineInputBorder(
@@ -212,7 +213,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           style: const TextStyle(color: Color(0xFF0F2A23)),
                           decoration: InputDecoration(
                             hintText: AppL10n.tr('Enter your password'),
-                            hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                            hintStyle:
+                                const TextStyle(color: Color(0xFF94A3B8)),
                             filled: true,
                             fillColor: Colors.white,
                             border: OutlineInputBorder(

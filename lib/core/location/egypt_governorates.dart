@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../localization/app_localizations.dart';
 import '../theme/app_colors.dart';
@@ -41,33 +41,164 @@ class EgyptGovernorate {
 
 abstract final class EgyptGovernorates {
   static const List<EgyptGovernorate> all = <EgyptGovernorate>[
-    EgyptGovernorate(id: 'cairo', nameEn: 'Cairo', nameAr: 'القاهرة', lat: 30.0444, lng: 31.2357),
-    EgyptGovernorate(id: 'giza', nameEn: 'Giza', nameAr: 'الجيزة', lat: 30.0131, lng: 31.2089),
-    EgyptGovernorate(id: 'alexandria', nameEn: 'Alexandria', nameAr: 'الإسكندرية', lat: 31.2001, lng: 29.9187),
-    EgyptGovernorate(id: 'qalyubia', nameEn: 'Qalyubia', nameAr: 'القليوبية', lat: 30.4660, lng: 31.1848),
-    EgyptGovernorate(id: 'dakahlia', nameEn: 'Dakahlia', nameAr: 'الدقهلية', lat: 31.0409, lng: 31.3785),
-    EgyptGovernorate(id: 'sharqia', nameEn: 'Sharqia', nameAr: 'الشرقية', lat: 30.5877, lng: 31.5020),
-    EgyptGovernorate(id: 'gharbia', nameEn: 'Gharbia', nameAr: 'الغربية', lat: 30.7865, lng: 31.0004),
-    EgyptGovernorate(id: 'monufia', nameEn: 'Monufia', nameAr: 'المنوفية', lat: 30.5503, lng: 31.0106),
-    EgyptGovernorate(id: 'beheira', nameEn: 'Beheira', nameAr: 'البحيرة', lat: 31.0409, lng: 30.4698),
-    EgyptGovernorate(id: 'kafr_el_sheikh', nameEn: 'Kafr El Sheikh', nameAr: 'كفر الشيخ', lat: 31.1107, lng: 30.9388),
-    EgyptGovernorate(id: 'damietta', nameEn: 'Damietta', nameAr: 'دمياط', lat: 31.4175, lng: 31.8144),
-    EgyptGovernorate(id: 'port_said', nameEn: 'Port Said', nameAr: 'بورسعيد', lat: 31.2653, lng: 32.3019),
-    EgyptGovernorate(id: 'ismailia', nameEn: 'Ismailia', nameAr: 'الإسماعيلية', lat: 30.5965, lng: 32.2715),
-    EgyptGovernorate(id: 'suez', nameEn: 'Suez', nameAr: 'السويس', lat: 29.9668, lng: 32.5498),
-    EgyptGovernorate(id: 'fayoum', nameEn: 'Fayoum', nameAr: 'الفيوم', lat: 29.3084, lng: 30.8428),
-    EgyptGovernorate(id: 'beni_suef', nameEn: 'Beni Suef', nameAr: 'بني سويف', lat: 29.0661, lng: 31.0994),
-    EgyptGovernorate(id: 'minya', nameEn: 'Minya', nameAr: 'المنيا', lat: 28.0871, lng: 30.7618),
-    EgyptGovernorate(id: 'assiut', nameEn: 'Assiut', nameAr: 'أسيوط', lat: 27.1783, lng: 31.1859),
-    EgyptGovernorate(id: 'sohag', nameEn: 'Sohag', nameAr: 'سوهاج', lat: 26.5569, lng: 31.6948),
-    EgyptGovernorate(id: 'qena', nameEn: 'Qena', nameAr: 'قنا', lat: 26.1551, lng: 32.7160),
-    EgyptGovernorate(id: 'luxor', nameEn: 'Luxor', nameAr: 'الأقصر', lat: 25.6872, lng: 32.6396),
-    EgyptGovernorate(id: 'aswan', nameEn: 'Aswan', nameAr: 'أسوان', lat: 24.0889, lng: 32.8998),
-    EgyptGovernorate(id: 'red_sea', nameEn: 'Red Sea', nameAr: 'البحر الأحمر', lat: 27.2579, lng: 33.8116),
-    EgyptGovernorate(id: 'new_valley', nameEn: 'New Valley', nameAr: 'الوادي الجديد', lat: 25.4474, lng: 30.5460),
-    EgyptGovernorate(id: 'matrouh', nameEn: 'Matrouh', nameAr: 'مطروح', lat: 31.3543, lng: 27.2373),
-    EgyptGovernorate(id: 'north_sinai', nameEn: 'North Sinai', nameAr: 'شمال سيناء', lat: 31.1321, lng: 33.8033),
-    EgyptGovernorate(id: 'south_sinai', nameEn: 'South Sinai', nameAr: 'جنوب سيناء', lat: 28.2417, lng: 33.6176),
+    EgyptGovernorate(
+        id: 'cairo',
+        nameEn: 'Cairo',
+        nameAr: 'القاهرة',
+        lat: 30.0444,
+        lng: 31.2357),
+    EgyptGovernorate(
+        id: 'giza',
+        nameEn: 'Giza',
+        nameAr: 'الجيزة',
+        lat: 30.0131,
+        lng: 31.2089),
+    EgyptGovernorate(
+        id: 'alexandria',
+        nameEn: 'Alexandria',
+        nameAr: 'الإسكندرية',
+        lat: 31.2001,
+        lng: 29.9187),
+    EgyptGovernorate(
+        id: 'qalyubia',
+        nameEn: 'Qalyubia',
+        nameAr: 'القليوبية',
+        lat: 30.4660,
+        lng: 31.1848),
+    EgyptGovernorate(
+        id: 'dakahlia',
+        nameEn: 'Dakahlia',
+        nameAr: 'الدقهلية',
+        lat: 31.0409,
+        lng: 31.3785),
+    EgyptGovernorate(
+        id: 'sharqia',
+        nameEn: 'Sharqia',
+        nameAr: 'الشرقية',
+        lat: 30.5877,
+        lng: 31.5020),
+    EgyptGovernorate(
+        id: 'gharbia',
+        nameEn: 'Gharbia',
+        nameAr: 'الغربية',
+        lat: 30.7865,
+        lng: 31.0004),
+    EgyptGovernorate(
+        id: 'monufia',
+        nameEn: 'Monufia',
+        nameAr: 'المنوفية',
+        lat: 30.5503,
+        lng: 31.0106),
+    EgyptGovernorate(
+        id: 'beheira',
+        nameEn: 'Beheira',
+        nameAr: 'البحيرة',
+        lat: 31.0409,
+        lng: 30.4698),
+    EgyptGovernorate(
+        id: 'kafr_el_sheikh',
+        nameEn: 'Kafr El Sheikh',
+        nameAr: 'كفر الشيخ',
+        lat: 31.1107,
+        lng: 30.9388),
+    EgyptGovernorate(
+        id: 'damietta',
+        nameEn: 'Damietta',
+        nameAr: 'دمياط',
+        lat: 31.4175,
+        lng: 31.8144),
+    EgyptGovernorate(
+        id: 'port_said',
+        nameEn: 'Port Said',
+        nameAr: 'بورسعيد',
+        lat: 31.2653,
+        lng: 32.3019),
+    EgyptGovernorate(
+        id: 'ismailia',
+        nameEn: 'Ismailia',
+        nameAr: 'الإسماعيلية',
+        lat: 30.5965,
+        lng: 32.2715),
+    EgyptGovernorate(
+        id: 'suez',
+        nameEn: 'Suez',
+        nameAr: 'السويس',
+        lat: 29.9668,
+        lng: 32.5498),
+    EgyptGovernorate(
+        id: 'fayoum',
+        nameEn: 'Fayoum',
+        nameAr: 'الفيوم',
+        lat: 29.3084,
+        lng: 30.8428),
+    EgyptGovernorate(
+        id: 'beni_suef',
+        nameEn: 'Beni Suef',
+        nameAr: 'بني سويف',
+        lat: 29.0661,
+        lng: 31.0994),
+    EgyptGovernorate(
+        id: 'minya',
+        nameEn: 'Minya',
+        nameAr: 'المنيا',
+        lat: 28.0871,
+        lng: 30.7618),
+    EgyptGovernorate(
+        id: 'assiut',
+        nameEn: 'Assiut',
+        nameAr: 'أسيوط',
+        lat: 27.1783,
+        lng: 31.1859),
+    EgyptGovernorate(
+        id: 'sohag',
+        nameEn: 'Sohag',
+        nameAr: 'سوهاج',
+        lat: 26.5569,
+        lng: 31.6948),
+    EgyptGovernorate(
+        id: 'qena', nameEn: 'Qena', nameAr: 'قنا', lat: 26.1551, lng: 32.7160),
+    EgyptGovernorate(
+        id: 'luxor',
+        nameEn: 'Luxor',
+        nameAr: 'الأقصر',
+        lat: 25.6872,
+        lng: 32.6396),
+    EgyptGovernorate(
+        id: 'aswan',
+        nameEn: 'Aswan',
+        nameAr: 'أسوان',
+        lat: 24.0889,
+        lng: 32.8998),
+    EgyptGovernorate(
+        id: 'red_sea',
+        nameEn: 'Red Sea',
+        nameAr: 'البحر الأحمر',
+        lat: 27.2579,
+        lng: 33.8116),
+    EgyptGovernorate(
+        id: 'new_valley',
+        nameEn: 'New Valley',
+        nameAr: 'الوادي الجديد',
+        lat: 25.4474,
+        lng: 30.5460),
+    EgyptGovernorate(
+        id: 'matrouh',
+        nameEn: 'Matrouh',
+        nameAr: 'مطروح',
+        lat: 31.3543,
+        lng: 27.2373),
+    EgyptGovernorate(
+        id: 'north_sinai',
+        nameEn: 'North Sinai',
+        nameAr: 'شمال سيناء',
+        lat: 31.1321,
+        lng: 33.8033),
+    EgyptGovernorate(
+        id: 'south_sinai',
+        nameEn: 'South Sinai',
+        nameAr: 'جنوب سيناء',
+        lat: 28.2417,
+        lng: 33.6176),
   ];
 
   static EgyptGovernorate findByName(String? raw) {
@@ -195,8 +326,8 @@ class _GovernoratePickerSheetState extends State<_GovernoratePickerSheet> {
                       const Divider(height: 1, color: Color(0xFFF1F5F9)),
                   itemBuilder: (BuildContext context, int i) {
                     final EgyptGovernorate g = filtered[i];
-                    final bool isSelected = widget.selectedName != null &&
-                        (g.id == current.id);
+                    final bool isSelected =
+                        widget.selectedName != null && (g.id == current.id);
                     return ListTile(
                       leading: Icon(
                         Icons.location_city_rounded,

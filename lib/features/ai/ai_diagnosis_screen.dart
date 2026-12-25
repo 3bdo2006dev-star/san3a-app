@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/network/api_exception.dart';
@@ -55,9 +55,8 @@ class _AiDiagnosisScreenState extends State<AiDiagnosisScreen> {
     }
     final addrs = AccountController.instance.addresses;
     if (addrs.isNotEmpty) {
-      _areaCtrl.text = addrs.first.area.isNotEmpty
-          ? addrs.first.area
-          : addrs.first.city;
+      _areaCtrl.text =
+          addrs.first.area.isNotEmpty ? addrs.first.area : addrs.first.city;
     }
   }
 
@@ -410,8 +409,7 @@ class _AiDiagnosisScreenState extends State<AiDiagnosisScreen> {
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(999),
@@ -649,7 +647,8 @@ class _AiDiagnosisScreenState extends State<AiDiagnosisScreen> {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.16),
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(

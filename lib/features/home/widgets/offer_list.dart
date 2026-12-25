@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../data/models/offer.dart';
@@ -13,9 +13,8 @@ class OfferList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height:
-          MediaQuery.textScalerOf(context).scale(AppSizes.offerHeight) +
-              AppSpacing.xl,
+      height: MediaQuery.textScalerOf(context).scale(AppSizes.offerHeight) +
+          AppSpacing.xl,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),

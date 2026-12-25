@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/feedback_helper.dart';
@@ -91,9 +91,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   badgeText: 'EN',
                   badgeColor: const Color(0xFF1D4ED8),
                   title: 'English',
-                  subtitle: isAr
-                      ? 'English (US)'
-                      : 'English (US) • Recommended',
+                  subtitle:
+                      isAr ? 'English (US)' : 'English (US) • Recommended',
                   selected: !isAr,
                   onTap: () => setState(() => _langCode = 'en'),
                 ),

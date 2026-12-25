@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/egypt_governorates.dart';
@@ -25,10 +25,11 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
   bool _updatingStatus = false;
   late int? _boId = (widget.jobData?['bo_id'] as num?)?.toInt();
   late final int? _seqId = (widget.jobData?['seq_id'] as num?)?.toInt();
-  late String _status =
-      ((widget.jobData?['bo_status'] ?? widget.jobData?['seq_status'] ?? 'accepted')
-              .toString())
-          .toLowerCase();
+  late String _status = ((widget.jobData?['bo_status'] ??
+              widget.jobData?['seq_status'] ??
+              'accepted')
+          .toString())
+      .toLowerCase();
 
   String get _clientName {
     final String f = (widget.jobData?['u_f_name'] as String? ?? '').trim();
@@ -60,7 +61,8 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
   Future<void> _openChat(BuildContext context) async {
     if (_boId != null) {
       try {
-        final ChatThread thread = await ChatController.instance.openBookingThread(
+        final ChatThread thread =
+            await ChatController.instance.openBookingThread(
           boId: _boId!,
           peerName: _clientName,
           profession: (widget.jobData?['se_name'] as String?) ?? 'Client',
@@ -162,7 +164,8 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
     for (final ChatThread t in threads) {
       if (_boId != null && t.boId != _boId) continue;
       for (final ChatMessage m in t.messages.reversed) {
-        final _SharedChatLocation? parsed = _SharedChatLocation.tryParse(m.text);
+        final _SharedChatLocation? parsed =
+            _SharedChatLocation.tryParse(m.text);
         if (parsed != null) return parsed;
       }
     }
@@ -284,7 +287,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
                                   '★ 4.8 (Client Rating)',
                                   '★ 4.8 (تقييم العميل)',
                                 ),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 13,
                                 ),
@@ -309,7 +312,8 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
-                                  AppL10n.pick('Agreed Price', 'السعر المتفق عليه'),
+                                  AppL10n.pick(
+                                      'Agreed Price', 'السعر المتفق عليه'),
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.7),
                                     fontSize: 12.5,
@@ -318,7 +322,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   AppL10n.egpAmount(250),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: AppColors.primary,
                                     fontSize: 22,
                                     fontWeight: FontWeight.w800,
@@ -351,7 +355,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   AppL10n.pick('Cash', 'نقداً'),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 20,
                                     fontWeight: FontWeight.w800,
@@ -400,7 +404,8 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
                                 Icons.chat_bubble_rounded,
                                 size: 18,
                               ),
-                              label: Text(AppL10n.pick('Open Chat', 'فتح المحادثة')),
+                              label: Text(
+                                  AppL10n.pick('Open Chat', 'فتح المحادثة')),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.declineNavy,
                                 foregroundColor: Colors.white,
@@ -417,7 +422,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen> {
                     const SizedBox(height: 18),
                     Text(
                       AppL10n.pick('Client Location', 'موقع العميل'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,

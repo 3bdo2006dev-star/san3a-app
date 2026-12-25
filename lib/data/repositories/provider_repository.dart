@@ -191,6 +191,27 @@ class ApiProviderRepository {
     return ApiClient.extractList(res);
   }
 
+  Future<List<String>> getPortfolio() async {
+    final res = await _api.get('/provider/portfolio');
+    final Map<String, dynamic> data = ApiClient.extractMap(res);
+    return (data['photo_keys'] as List<dynamic>? ?? <dynamic>[])
+        .map((dynamic e) => e.toString())
+        .toList();
+  }
+
+  Future<String> uploadPortfolioPhoto(XFile file) async {
+    final Uint8List data = await file.readAsBytes();
+    final String name =
+        file.name.isNotEmpty ? file.name : 'portfolio.jpg';
+    final FormData formData = FormData.fromMap(<String, dynamic>{
+      'folder': 'portfolio',
+      'file': MultipartFile.fromBytes(data, filename: name),
+    });
+    final res = await _api.postMultipart('/uploads', formData);
+    final Map<String, dynamic> map = ApiClient.extractMap(res);
+    return map['file_key'] as String? ?? '';
+  }
+
   Future<void> savePortfolio(List<String> photoKeys) async {
     await _api.put(
       '/provider/portfolio',

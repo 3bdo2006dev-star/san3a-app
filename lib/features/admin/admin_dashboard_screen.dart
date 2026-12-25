@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/egypt_governorates.dart';
@@ -242,7 +242,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            AppL10n.pick('Admin Dashboard', 'لوحة تحكم الإدارة'),
+                            AppL10n.pick(
+                                'Admin Dashboard', 'لوحة تحكم الإدارة'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -307,7 +308,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   childAspectRatio: 1.65,
                   children: <Widget>[
                     _KpiCard(
-                      label: AppL10n.pick('Pending Approvals', 'بانتظار الموافقة'),
+                      label:
+                          AppL10n.pick('Pending Approvals', 'بانتظار الموافقة'),
                       value: '${_stats['pending_verifications'] ?? 0}',
                       color: AppColors.warning,
                     ),

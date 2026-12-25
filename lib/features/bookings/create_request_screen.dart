@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/location/picked_location.dart';
@@ -106,8 +106,8 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
         final AiQuote quote = await ApiAiRepository.instance.getQuote(
           seId: widget.initialService?.seId ?? widget.initialTechnician?.seId,
           scId: widget.initialService?.scId,
-          serviceName:
-              widget.initialService?.name ?? widget.initialTechnician?.profession,
+          serviceName: widget.initialService?.name ??
+              widget.initialTechnician?.profession,
         );
         if (mounted && quote.recommendedFeeInt > 0) {
           setState(() => _fee = quote.recommendedFeeInt);
@@ -223,8 +223,9 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
         '18:30:00',
       ];
 
-      final String providerName =
-          widget.initialProvider ?? widget.initialTechnician?.name ?? 'Craftsman';
+      final String providerName = widget.initialProvider ??
+          widget.initialTechnician?.name ??
+          'Craftsman';
 
       await BookingsController.instance.createServiceRequest(
         seId: seId,
@@ -567,7 +568,8 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                                   ),
                                 )
                               : Text(
-                                  AppL10n.pick('Confirm Booking', 'تأكيد الطلب'),
+                                  AppL10n.pick(
+                                      'Confirm Booking', 'تأكيد الطلب'),
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,

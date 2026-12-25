@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
@@ -63,7 +63,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
             child: ListenableBuilder(
               listenable: _controller,
-              builder: (BuildContext context, _) => switch (_controller.status) {
+              builder: (BuildContext context, _) =>
+                  switch (_controller.status) {
                 SearchStatus.loading => const AppLoadingWidget(
                     message: 'Loading technicians...',
                   ),

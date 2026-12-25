@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -28,6 +30,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   final TextEditingController _search = TextEditingController();
   late String _selectedFilter = widget.selectedCategoryId ?? 'all';
   List<Technician> _technicians = <Technician>[];
+  Timer? _debounce;
+  bool _isSearching = false;
 
   static const List<MapEntry<String, String>> _filters =
       <MapEntry<String, String>>[
@@ -50,10 +54,46 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     final HomeData data = await widget.repository.fetchHome();
     if (!mounted) return;
     setState(() => _technicians = data.technicians);
+    if (_selectedFilter != 'all' || _search.text.trim().isNotEmpty) {
+      await _fetchRemote();
+    }
+  }
+
+  Future<void> _fetchRemote() async {
+    final String q = _search.text.trim();
+    final String cat = _selectedFilter;
+    if (mounted) setState(() => _isSearching = true);
+    try {
+      final HomeRepository repo = widget.repository;
+      if (repo is ApiHomeRepository) {
+        final List<Technician> list = await repo.fetchProviders(
+          categorySlug: cat == 'all' ? null : cat,
+          search: q.isNotEmpty ? q : null,
+          limit: 50,
+        );
+        if (!mounted || q != _search.text.trim() || cat != _selectedFilter) {
+          return;
+        }
+        setState(() => _technicians = list);
+      }
+    } catch (_) {
+      // Keep current list on transient error
+    } finally {
+      if (mounted) setState(() => _isSearching = false);
+    }
+  }
+
+  void _onSearchChanged(String _) {
+    setState(() {});
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) _fetchRemote();
+    });
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -105,7 +145,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: TextField(
                   controller: _search,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: _onSearchChanged,
                   style: const TextStyle(color: Color(0xFF0F2A23)),
                   decoration: InputDecoration(
                     hintText: AppL10n.tr('Search for plumber, electrician...'),
@@ -147,7 +187,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       final MapEntry<String, String> f = _filters[i];
                       final bool active = f.key == _selectedFilter;
                       return GestureDetector(
-                        onTap: () => setState(() => _selectedFilter = f.key),
+                        onTap: () {
+                          setState(() => _selectedFilter = f.key);
+                          _fetchRemote();
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 18,
@@ -179,7 +222,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 ),
               ),
               Expanded(
-                child: ListView.separated(
+                child: _isSearching
+                    ? const Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      )
+                    : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
                   itemCount: items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 14),
@@ -284,7 +331,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           Row(
                             children: <Widget>[
                               TextButton.icon(
-                                onPressed: () => Navigator.of(context).pushNamed(
+                                onPressed: () =>
+                                    Navigator.of(context).pushNamed(
                                   AppRoutes.technicianDetails,
                                   arguments: t,
                                 ),
@@ -304,7 +352,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                               ),
                               const Spacer(),
                               ElevatedButton(
-                                onPressed: () => Navigator.of(context).pushNamed(
+                                onPressed: () =>
+                                    Navigator.of(context).pushNamed(
                                   AppRoutes.createRequest,
                                   arguments: <String, Object?>{
                                     'provider': t.name,
@@ -324,7 +373,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 ),
                                 child: Text(
                                   AppL10n.tr('Book Now'),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
                                   ),

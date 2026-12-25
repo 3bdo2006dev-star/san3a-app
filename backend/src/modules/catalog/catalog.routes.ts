@@ -25,7 +25,10 @@ export function createCatalogRouter(db: DbClient = pool, redis: RedisStore = red
   router.get('/services', async (req, res, next) => {
     try {
       const scId = req.query.sc_id ? Number(req.query.sc_id) : null;
-      const search = req.query.search ? `%${String(req.query.search).trim()}%` : null;
+      const rawSearch = req.query.search ? String(req.query.search).trim() : '';
+      const search = rawSearch ? `%${rawSearch}%` : null;
+      const exactSearch = rawSearch ? rawSearch.toLowerCase() : null;
+      const prefixSearch = rawSearch ? `${rawSearch.toLowerCase()}%` : null;
       const { rows } = await db.query(
         `SELECT se_id, sc_id, se_name, se_description, se_base_price, se_estimated_duration, se_pricing_type, se_is_active
          FROM services
@@ -46,7 +49,10 @@ export function createCatalogRouter(db: DbClient = pool, redis: RedisStore = red
       const { page, limit, offset } = parsePagination(req.query as Record<string, unknown>);
       const scId = req.query.sc_id ? Number(req.query.sc_id) : null;
       const seId = req.query.se_id ? Number(req.query.se_id) : null;
-      const search = req.query.search ? `%${String(req.query.search).trim()}%` : null;
+      const rawSearch = req.query.search ? String(req.query.search).trim() : '';
+      const search = rawSearch ? `%${rawSearch}%` : null;
+      const exactSearch = rawSearch ? rawSearch.toLowerCase() : null;
+      const prefixSearch = rawSearch ? `${rawSearch.toLowerCase()}%` : null;
       const lat = req.query.lat ? Number(req.query.lat) : null;
       const lng = req.query.lng ? Number(req.query.lng) : null;
 
@@ -86,12 +92,16 @@ export function createCatalogRouter(db: DbClient = pool, redis: RedisStore = red
            AND sp.sr_verification_status = 'approved'
            AND ($1::bigint IS NULL OR s.sc_id = $1)
            AND ($2::bigint IS NULL OR ps.se_id = $2)
-           AND ($3::text IS NULL OR (u.u_f_name || ' ' || u.u_l_name) ILIKE $3 OR s.se_name ILIKE $3)
+           AND ($3::text IS NULL OR (u.u_f_name || ' ' || u.u_l_name) ILIKE $3 OR s.se_name ILIKE $3 OR u.u_phone ILIKE $3)
          GROUP BY sp.sr_id, u.u_id, ps_primary.prs_id, ps_primary.se_id, ps_primary.se_name, ps_primary.sc_id,
                   ps_primary.prs_price_from, ps_primary.prs_price_to, ps_primary.se_pricing_type
-         ORDER BY sp.sr_avg_rating DESC, sp.sr_total_com_jobs DESC
+         ORDER BY
+           ($6::text IS NOT NULL AND LOWER(TRIM(u.u_f_name || ' ' || CASE WHEN u.u_l_name = '-' THEN '' ELSE u.u_l_name END)) = $6) DESC,
+           ($6::text IS NOT NULL AND LOWER(u.u_f_name) = $6) DESC,
+           ($7::text IS NOT NULL AND LOWER(u.u_f_name || ' ' || u.u_l_name) LIKE $7) DESC,
+           sp.sr_avg_rating DESC, sp.sr_total_com_jobs DESC, sp.sr_id DESC
          LIMIT $4 OFFSET $5`,
-        [scId, seId, search, limit, offset]
+        [scId, seId, search, limit, offset, exactSearch, prefixSearch]
       );
 
       const countRes = await db.query<{ total: string }>(
@@ -104,7 +114,7 @@ export function createCatalogRouter(db: DbClient = pool, redis: RedisStore = red
            AND sp.sr_verification_status = 'approved'
            AND ($1::bigint IS NULL OR s.sc_id = $1)
            AND ($2::bigint IS NULL OR ps.se_id = $2)
-           AND ($3::text IS NULL OR (u.u_f_name || ' ' || u.u_l_name) ILIKE $3 OR s.se_name ILIKE $3)`,
+           AND ($3::text IS NULL OR (u.u_f_name || ' ' || u.u_l_name) ILIKE $3 OR s.se_name ILIKE $3 OR u.u_phone ILIKE $3)`,
         [scId, seId, search]
       );
 

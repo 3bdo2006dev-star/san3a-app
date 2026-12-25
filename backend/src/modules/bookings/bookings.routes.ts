@@ -71,6 +71,7 @@ export function createBookingsRouter(
         `SELECT b.*, s.se_name,
                 a.ad_address_line, a.ad_area, a.ad_city,
                 sr.seq_description,
+                rev.rev_rating,
                 p.pay_amount, p.pay_payment_method, p.pay_payment_status,
                 u.u_f_name AS customer_f_name, u.u_l_name AS customer_l_name,
                 spu.u_f_name AS provider_f_name, spu.u_l_name AS provider_l_name
@@ -81,6 +82,7 @@ export function createBookingsRouter(
          JOIN users spu ON spu.u_id = sp.u_id
          LEFT JOIN addresses a ON a.ad_id = b.ad_id
          LEFT JOIN service_requests sr ON sr.seq_id = b.seq_id
+         LEFT JOIN reviews rev ON rev.bo_id = b.bo_id
          LEFT JOIN LATERAL (
            SELECT pay_amount, pay_payment_method, pay_payment_status
            FROM payment

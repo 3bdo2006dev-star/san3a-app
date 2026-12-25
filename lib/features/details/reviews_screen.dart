@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
@@ -122,7 +122,8 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                AppL10n.pick('Based on $count reviews', 'بناءً على $count تقييمًا'),
+                AppL10n.pick(
+                    'Based on $count reviews', 'بناءً على $count تقييمًا'),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.82),
                   fontSize: 13.5,

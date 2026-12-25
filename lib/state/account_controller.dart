@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/location/picked_location.dart';
 import '../core/network/token_storage.dart';
@@ -42,8 +42,10 @@ class AccountController extends ChangeNotifier {
   int? get currentUserId => _user?.numericId ?? _profile.uId;
   int? get currentProviderSrId => _user?.srId ?? _profile.srId;
   UserProfile get profile => _profile;
-  List<SavedProvider> get savedProviders => List<SavedProvider>.unmodifiable(_saved);
-  List<SavedAddress> get addresses => List<SavedAddress>.unmodifiable(_addresses);
+  List<SavedProvider> get savedProviders =>
+      List<SavedProvider>.unmodifiable(_saved);
+  List<SavedAddress> get addresses =>
+      List<SavedAddress>.unmodifiable(_addresses);
   Locale get locale => _locale;
   PickedLocation? get currentLocation => _currentLocation;
   bool get pushEnabled => _pushEnabled;
@@ -78,7 +80,9 @@ class AccountController extends ChangeNotifier {
       phone: user.phone,
       email: user.email,
       profileImage: user.profileImage,
-      role: user.role == UserRole.provider ? 'Verified Service Provider' : 'Customer',
+      role: user.role == UserRole.provider
+          ? 'Verified Service Provider'
+          : 'Customer',
     );
     notifyListeners();
   }

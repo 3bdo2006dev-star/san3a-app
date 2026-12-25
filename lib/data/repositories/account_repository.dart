@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/network/api_client.dart';
 import '../models/account_models.dart';
@@ -32,9 +35,12 @@ class ApiAccountRepository {
     return UserProfile.fromUserJson(ApiClient.extractMap(res));
   }
 
-  Future<String> uploadAvatar(String filePath) async {
+  Future<String> uploadAvatar(XFile file) async {
+    final Uint8List bytes = await file.readAsBytes();
+    final String name =
+        file.name.isNotEmpty ? file.name : 'avatar.jpg';
     final FormData formData = FormData.fromMap(<String, dynamic>{
-      'avatar': await MultipartFile.fromFile(filePath),
+      'avatar': MultipartFile.fromBytes(bytes, filename: name),
     });
     final res = await _api.postMultipart('/users/me/avatar', formData);
     final Map<String, dynamic> data = ApiClient.extractMap(res);

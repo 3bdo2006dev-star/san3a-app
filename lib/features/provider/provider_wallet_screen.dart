@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
@@ -146,8 +146,7 @@ class _ProviderWalletScreenState extends State<ProviderWalletScreen> {
                 else
                   ..._transactions.map((Map<String, dynamic> t) {
                     final String f = (t['u_f_name'] as String? ?? '').trim();
-                    final String rawL =
-                        (t['u_l_name'] as String? ?? '').trim();
+                    final String rawL = (t['u_l_name'] as String? ?? '').trim();
                     final String l = rawL == '-' ? '' : rawL;
                     final String client = '$f $l'.trim();
                     final double amt =
@@ -195,7 +194,8 @@ class _ProviderWalletScreenState extends State<ProviderWalletScreen> {
                                   Text(
                                     method.toUpperCase(),
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.65),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.65),
                                       fontSize: 12.5,
                                     ),
                                   ),

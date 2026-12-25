@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_strings.dart';
 import 'core/routes/app_router.dart';
@@ -47,7 +47,8 @@ class San3aApp extends StatelessWidget {
             );
           },
           initialRoute: initialRoute,
-          onGenerateRoute: (RouteSettings settings) => AppRouter.onGenerateRoute(
+          onGenerateRoute: (RouteSettings settings) =>
+              AppRouter.onGenerateRoute(
             settings,
             homeRepository: homeRepository,
             notificationsRepository: notificationsRepository,

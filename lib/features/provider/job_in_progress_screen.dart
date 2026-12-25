@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -88,7 +88,8 @@ class _JobInProgressScreenState extends State<JobInProgressScreen> {
             'service': _serviceName,
             'basePrice': '${invoice['base_price'] ?? 250} EGP',
             'extraPrice': '${invoice['extra_amount'] ?? _extraPartsCost} EGP',
-            'price': '${invoice['total_amount'] ?? (250 + _extraPartsCost)} EGP',
+            'price':
+                '${invoice['total_amount'] ?? (250 + _extraPartsCost)} EGP',
             'showBackToHome': true,
           },
         );

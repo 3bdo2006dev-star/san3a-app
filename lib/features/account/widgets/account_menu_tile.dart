@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 
@@ -33,16 +33,15 @@ class AccountMenuTile extends StatelessWidget {
         child: Icon(
           icon,
           size: AppSizes.iconMd,
-          color: destructive
-              ? scheme.onErrorContainer
-              : scheme.onPrimaryContainer,
+          color:
+              destructive ? scheme.onErrorContainer : scheme.onPrimaryContainer,
         ),
       ),
       title: Text(
         title,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: destructive ? scheme.error : null,
-        ),
+              color: destructive ? scheme.error : null,
+            ),
       ),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing:

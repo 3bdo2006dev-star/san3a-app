@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -123,207 +123,211 @@ class _IdentityVerificationScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                const San3aBackButton(),
-                const SizedBox(height: 8),
-                Text(
-                  AppL10n.tr('Identity Verification'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 27,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  AppL10n.pick(
-                    'For security, please upload your National\nID card to verify your account.',
-                    'للأمان، يرجى رفع صورة بطاقة الرقم القومي\nللتحقق من حسابك.',
-                  ),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    fontSize: 14,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  AppL10n.pick(
-                    '1. Front of National ID',
-                    '1. الوجه الأمامي للبطاقة',
-                  ),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _UploadBox(
-                  uploaded: _frontUploaded,
-                  highlight: true,
-                  label: _frontUploaded
-                      ? AppL10n.pick('Front ID uploaded', 'تم رفع الوجه الأمامي')
-                      : AppL10n.pick(
-                          'Tap to upload front side',
-                          'اضغط لرفع الوجه الأمامي',
-                        ),
-                  icon: Icons.arrow_upward_rounded,
-                  onTap: _pickFront,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  AppL10n.pick(
-                    '2. Back of National ID',
-                    '2. الوجه الخلفي للبطاقة',
-                  ),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _UploadBox(
-                  uploaded: _backUploaded,
-                  highlight: false,
-                  label: _backUploaded
-                      ? AppL10n.pick('Back ID uploaded', 'تم رفع الوجه الخلفي')
-                      : AppL10n.pick(
-                          'Tap to upload back side',
-                          'اضغط لرفع الوجه الخلفي',
-                        ),
-                  icon: Icons.arrow_upward_rounded,
-                  onTap: _pickBack,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  AppL10n.pick('3. Personal Selfie', '3. صورة سيلفي شخصية'),
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                GestureDetector(
-                  onTap: _openSelfie,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 20,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.emeraldCard,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _selfieDone
-                            ? AppColors.primary
-                            : AppColors.emeraldBorder,
-                      ),
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: _selfieDone
-                              ? AppColors.primary
-                              : AppColors.declineNavy,
-                          child: Icon(
-                            _selfieDone
-                                ? Icons.check_rounded
-                                : Icons.person_outline_rounded,
-                            color: _selfieDone
-                                ? const Color(0xFF052E20)
-                                : Colors.white70,
+                        const San3aBackButton(),
+                        const SizedBox(height: 8),
+                        Text(
+                          AppL10n.tr('Identity Verification'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 27,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(width: 14),
+                        const SizedBox(height: 6),
                         Text(
-                          _selfieDone
-                              ? AppL10n.pick(
-                                  'Face verification completed',
-                                  'تم التحقق من الوجه',
-                                )
-                              : AppL10n.pick(
-                                  'Take a clear selfie',
-                                  'التقط صورة سيلفي واضحة',
-                                ),
+                          AppL10n.pick(
+                            'For security, please upload your National\nID card to verify your account.',
+                            'للأمان، يرجى رفع صورة بطاقة الرقم القومي\nللتحقق من حسابك.',
+                          ),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.72),
+                            fontSize: 14,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        Text(
+                          AppL10n.pick(
+                            '1. Front of National ID',
+                            '1. الوجه الأمامي للبطاقة',
+                          ),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
+                        const SizedBox(height: 10),
+                        _UploadBox(
+                          uploaded: _frontUploaded,
+                          highlight: true,
+                          label: _frontUploaded
+                              ? AppL10n.pick(
+                                  'Front ID uploaded', 'تم رفع الوجه الأمامي')
+                              : AppL10n.pick(
+                                  'Tap to upload front side',
+                                  'اضغط لرفع الوجه الأمامي',
+                                ),
+                          icon: Icons.arrow_upward_rounded,
+                          onTap: _pickFront,
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          AppL10n.pick(
+                            '2. Back of National ID',
+                            '2. الوجه الخلفي للبطاقة',
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _UploadBox(
+                          uploaded: _backUploaded,
+                          highlight: false,
+                          label: _backUploaded
+                              ? AppL10n.pick(
+                                  'Back ID uploaded', 'تم رفع الوجه الخلفي')
+                              : AppL10n.pick(
+                                  'Tap to upload back side',
+                                  'اضغط لرفع الوجه الخلفي',
+                                ),
+                          icon: Icons.arrow_upward_rounded,
+                          onTap: _pickBack,
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          AppL10n.pick(
+                              '3. Personal Selfie', '3. صورة سيلفي شخصية'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        GestureDetector(
+                          onTap: _openSelfie,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 20,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.emeraldCard,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: _selfieDone
+                                    ? AppColors.primary
+                                    : AppColors.emeraldBorder,
+                              ),
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                CircleAvatar(
+                                  radius: 20,
+                                  backgroundColor: _selfieDone
+                                      ? AppColors.primary
+                                      : AppColors.declineNavy,
+                                  child: Icon(
+                                    _selfieDone
+                                        ? Icons.check_rounded
+                                        : Icons.person_outline_rounded,
+                                    color: _selfieDone
+                                        ? const Color(0xFF052E20)
+                                        : Colors.white70,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Text(
+                                  _selfieDone
+                                      ? AppL10n.pick(
+                                          'Face verification completed',
+                                          'تم التحقق من الوجه',
+                                        )
+                                      : AppL10n.pick(
+                                          'Take a clear selfie',
+                                          'التقط صورة سيلفي واضحة',
+                                        ),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        const SizedBox(height: 20),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF05261B),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Text(
+                              AppL10n.pick(
+                                'Your data is securely encrypted and never shared.',
+                                'بياناتك مشفرة بأمان ولن تتم مشاركتها أبداً.',
+                              ),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.65),
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: ElevatedButton(
+                            onPressed: _submitting ? null : _submitDocuments,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: const Color(0xFF052E20),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            child: _submitting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: Color(0xFF052E20),
+                                    ),
+                                  )
+                                : Text(
+                                    AppL10n.pick(
+                                        'Submit Documents', 'إرسال المستندات'),
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
                       ],
                     ),
                   ),
                 ),
-                const Spacer(),
-                const SizedBox(height: 20),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF05261B),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      AppL10n.pick(
-                        'Your data is securely encrypted and never shared.',
-                        'بياناتك مشفرة بأمان ولن تتم مشاركتها أبداً.',
-                      ),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.65),
-                        fontSize: 12.5,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: _submitting ? null : _submitDocuments,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: const Color(0xFF052E20),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _submitting
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Color(0xFF052E20),
-                            ),
-                          )
-                        : Text(
-                            AppL10n.pick('Submit Documents', 'إرسال المستندات'),
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-              ],
-            ),
+              );
+            },
           ),
         ),
-      );
-    },
-  ),
-),
       ),
     );
   }

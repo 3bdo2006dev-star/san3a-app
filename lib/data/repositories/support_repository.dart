@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/network/api_client.dart';
 
@@ -11,11 +14,25 @@ class ApiSupportRepository {
 
   Future<String> uploadAttachment(
     String filePath, {
+    XFile? file,
+    Uint8List? bytes,
     String folder = 'complaints',
   }) async {
+    final MultipartFile multipart;
+    if (file != null) {
+      final Uint8List data = await file.readAsBytes();
+      multipart = MultipartFile.fromBytes(
+        data,
+        filename: file.name.isNotEmpty ? file.name : 'attachment.jpg',
+      );
+    } else if (bytes != null) {
+      multipart = MultipartFile.fromBytes(bytes, filename: 'attachment.jpg');
+    } else {
+      multipart = await MultipartFile.fromFile(filePath);
+    }
     final FormData formData = FormData.fromMap(<String, dynamic>{
       'folder': folder,
-      'file': await MultipartFile.fromFile(filePath),
+      'file': multipart,
     });
     final res = await _api.postMultipart('/uploads', formData);
     final Map<String, dynamic> data = ApiClient.extractMap(res);

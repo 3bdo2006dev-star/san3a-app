@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -130,7 +130,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             obscureText: true,
             validator: Validators.password,
             decoration: InputDecoration(
-              hintText: AppL10n.pick('Min 8 chars (letter + number)', '8 أحرف على الأقل'),
+              hintText: AppL10n.pick(
+                  'Min 8 chars (letter + number)', '8 أحرف على الأقل'),
             ),
           ),
         ),
@@ -237,10 +238,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   Widget build(BuildContext context) {
     final String mm = (_seconds ~/ 60).toString().padLeft(2, '0');
     final String ss = (_seconds % 60).toString().padLeft(2, '0');
-    final String shownTarget = (widget.displayEmail != null &&
-            widget.displayEmail!.trim().isNotEmpty)
-        ? widget.displayEmail!.trim()
-        : widget.contact;
+    final String shownTarget =
+        (widget.displayEmail != null && widget.displayEmail!.trim().isNotEmpty)
+            ? widget.displayEmail!.trim()
+            : widget.contact;
     final bool isEmailTarget = shownTarget.contains('@');
 
     return Scaffold(
@@ -250,21 +251,22 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           child: Column(
             children: <Widget>[
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Row(
+                    const Row(
                       children: <Widget>[
-                        const San3aBackButton(),
-                        const Spacer(),
-                        const Icon(
+                        San3aBackButton(),
+                        Spacer(),
+                        Icon(
                           Icons.edit_rounded,
                           color: AppColors.primary,
                           size: 22,
                         ),
-                        const Spacer(),
-                        const SizedBox(width: 40),
+                        Spacer(),
+                        SizedBox(width: 40),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -307,37 +309,38 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: List<Widget>.generate(4, (int i) {
-                        final bool isActive = i == _activeIndex && !_isComplete;
-                        return Container(
-                          width: 68,
-                          height: 70,
-                          decoration: BoxDecoration(
-                            color: isActive
-                                ? AppColors.mintChipBg
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: isActive
-                                ? Border.all(
-                                    color: AppColors.primary,
-                                    width: 2,
-                                  )
-                                : null,
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            _digits[i].isNotEmpty
-                                ? _digits[i]
-                                : (isActive ? '|' : ''),
-                            style: TextStyle(
+                          final bool isActive =
+                              i == _activeIndex && !_isComplete;
+                          return Container(
+                            width: 68,
+                            height: 70,
+                            decoration: BoxDecoration(
                               color: isActive
-                                  ? AppColors.primary
-                                  : const Color(0xFF1F2937),
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
+                                  ? AppColors.mintChipBg
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: isActive
+                                  ? Border.all(
+                                      color: AppColors.primary,
+                                      width: 2,
+                                    )
+                                  : null,
                             ),
-                          ),
-                        );
-                      }),
+                            alignment: Alignment.center,
+                            child: Text(
+                              _digits[i].isNotEmpty
+                                  ? _digits[i]
+                                  : (isActive ? '|' : ''),
+                              style: TextStyle(
+                                color: isActive
+                                    ? AppColors.primary
+                                    : const Color(0xFF1F2937),
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          );
+                        }),
                       ),
                     ),
                     const SizedBox(height: 22),
@@ -353,8 +356,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             children: <InlineSpan>[
                               TextSpan(
                                 text: _seconds == 0
-                                    ? AppL10n.pick('Resend code ', 'إعادة إرسال الرمز ')
-                                    : AppL10n.pick('Resend code in ', 'إعادة إرسال الرمز خلال '),
+                                    ? AppL10n.pick(
+                                        'Resend code ', 'إعادة إرسال الرمز ')
+                                    : AppL10n.pick('Resend code in ',
+                                        'إعادة إرسال الرمز خلال '),
                               ),
                               if (_seconds > 0)
                                 TextSpan(
@@ -379,9 +384,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           backgroundColor: _isComplete
                               ? AppColors.primaryDark
                               : Colors.white,
-                          foregroundColor: _isComplete
-                              ? Colors.white
-                              : AppColors.primary,
+                          foregroundColor:
+                              _isComplete ? Colors.white : AppColors.primary,
                           side: const BorderSide(
                             color: AppColors.primary,
                             width: 2,

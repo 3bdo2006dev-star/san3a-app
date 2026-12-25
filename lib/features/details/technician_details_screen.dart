@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/network/api_config.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/category_visual_theme.dart';
@@ -103,8 +104,9 @@ class _TechnicianDetailsScreenState extends State<TechnicianDetailsScreen> {
     final bool isThemed = theme != null;
     final Color headingColor =
         isThemed ? const Color(0xFF0F2A23) : Colors.white;
-    final Color bodyTextColor =
-        isThemed ? const Color(0xFF475569) : Colors.white.withValues(alpha: 0.85);
+    final Color bodyTextColor = isThemed
+        ? const Color(0xFF475569)
+        : Colors.white.withValues(alpha: 0.85);
     final String firstName = _technician.name.trim().split(' ').first;
     final ProviderReview? topReview = _technician.recentReviews.isNotEmpty
         ? _technician.recentReviews.first
@@ -276,20 +278,57 @@ class _TechnicianDetailsScreenState extends State<TechnicianDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: List<Widget>.generate(3, (int i) {
-                  return Expanded(
-                    child: Container(
-                      height: 92,
-                      margin: EdgeInsetsDirectional.only(end: i < 2 ? 12 : 0),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(16),
+              if (_technician.portfolioUrls.isEmpty)
+                Row(
+                  children: List<Widget>.generate(3, (int i) {
+                    return Expanded(
+                      child: Container(
+                        height: 92,
+                        margin: EdgeInsetsDirectional.only(end: i < 2 ? 12 : 0),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.photo_library_outlined,
+                          color: AppColors.primary,
+                        ),
                       ),
-                    ),
-                  );
-                }),
-              ),
+                    );
+                  }),
+                )
+              else
+                SizedBox(
+                  height: 100,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _technician.portfolioUrls.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 12),
+                    itemBuilder: (BuildContext context, int i) {
+                      final String url = ApiConfig.resolveMediaUrl(
+                        _technician.portfolioUrls[i],
+                      );
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.network(
+                          url,
+                          width: 110,
+                          height: 100,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 110,
+                            height: 100,
+                            color: AppColors.primary.withValues(alpha: 0.2),
+                            child: const Icon(
+                              Icons.broken_image_rounded,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               const SizedBox(height: 22),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -374,7 +413,8 @@ class _TechnicianDetailsScreenState extends State<TechnicianDetailsScreen> {
                             const SizedBox(height: 4),
                             Text(
                               topReview?.comment ??
-                                  AppL10n.tr('Excellent work and very punctual.'),
+                                  AppL10n.tr(
+                                      'Excellent work and very punctual.'),
                               style: const TextStyle(
                                 color: Color(0xFF64748B),
                                 fontSize: 13,

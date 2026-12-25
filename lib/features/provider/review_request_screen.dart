@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
@@ -81,10 +81,10 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
     final String clientName = _clientName;
     final String initial =
         clientName.isNotEmpty ? clientName[0].toUpperCase() : 'C';
-    final int price =
-        double.tryParse((widget.requestData?['seq_budget_min'] ?? '250').toString())
-                ?.round() ??
-            250;
+    final int price = double.tryParse(
+                (widget.requestData?['seq_budget_min'] ?? '250').toString())
+            ?.round() ??
+        250;
     final String desc = (widget.requestData?['seq_description'] as String?) ??
         'The main power outlet in the kitchen is sparking when I plug in the microwave.';
     final String area = (widget.requestData?['ad_area'] as String?) ??
@@ -210,7 +210,8 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
-                                  AppL10n.pick('Offered Price', 'السعر المقترح'),
+                                  AppL10n.pick(
+                                      'Offered Price', 'السعر المقترح'),
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.7),
                                     fontSize: 12.5,
@@ -252,7 +253,7 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   AppL10n.pick('Cash', 'نقداً'),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 20,
                                     fontWeight: FontWeight.w800,
@@ -392,7 +393,7 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
                                   '2.5 km away • Approx. 10 mins drive',
                                   'يبعد 2.5 كم • حوالي 10 دقائق بالسيارة',
                                 ),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: Colors.white60,
                                   fontSize: 12.5,
                                 ),
@@ -425,7 +426,7 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
                           ),
                           child: Text(
                             AppL10n.tr('Decline'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -449,7 +450,7 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
                           ),
                           child: Text(
                             AppL10n.pick('Accept Job', 'قبول الطلب'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),

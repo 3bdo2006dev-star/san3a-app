@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/network/api_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/feedback_helper.dart';
 import '../../core/widgets/san3a_background.dart';
@@ -18,7 +20,9 @@ class SelectVerifiedJobsScreen extends StatefulWidget {
 class _SelectVerifiedJobsScreenState extends State<SelectVerifiedJobsScreen> {
   final Set<int> _selected = <int>{};
   List<Map<String, dynamic>> _jobs = <Map<String, dynamic>>[];
+  List<String> _uploadedKeys = <String>[];
   bool _loading = true;
+  bool _uploadingPhoto = false;
   bool _saving = false;
 
   @override
@@ -30,11 +34,15 @@ class _SelectVerifiedJobsScreenState extends State<SelectVerifiedJobsScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final List<Map<String, dynamic>> rows =
-          await ApiProviderRepository.instance.getVerifiedJobs();
+      final List<dynamic> results =
+          await Future.wait<dynamic>(<Future<dynamic>>[
+        ApiProviderRepository.instance.getVerifiedJobs(),
+        ApiProviderRepository.instance.getPortfolio(),
+      ]);
       if (!mounted) return;
       setState(() {
-        _jobs = rows;
+        _jobs = results[0] as List<Map<String, dynamic>>;
+        _uploadedKeys = results[1] as List<String>;
         _loading = false;
       });
     } catch (_) {
@@ -42,20 +50,62 @@ class _SelectVerifiedJobsScreenState extends State<SelectVerifiedJobsScreen> {
     }
   }
 
+  Future<void> _pickAndUploadWorkPhoto() async {
+    if (_uploadingPhoto) return;
+    final XFile? file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+    if (file == null || !mounted) return;
+    setState(() => _uploadingPhoto = true);
+    try {
+      final String key =
+          await ApiProviderRepository.instance.uploadPortfolioPhoto(file);
+      if (key.isNotEmpty) {
+        final List<String> next = <String>[..._uploadedKeys, key];
+        await ApiProviderRepository.instance.savePortfolio(next);
+        if (!mounted) return;
+        setState(() => _uploadedKeys = next);
+        showMessage(
+          context,
+          AppL10n.pick(
+            'Work photo added to your portfolio!',
+            'تمت إضافة صورة العمل إلى معرض أعمالك!',
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      showMessage(context, e.toString(), isError: true);
+    } finally {
+      if (mounted) setState(() => _uploadingPhoto = false);
+    }
+  }
+
+  Future<void> _removePortfolioKey(String key) async {
+    final List<String> next =
+        _uploadedKeys.where((String k) => k != key).toList();
+    setState(() => _uploadedKeys = next);
+    try {
+      await ApiProviderRepository.instance.savePortfolio(next);
+    } catch (_) {}
+  }
+
   Future<void> _savePortfolio() async {
     if (_saving) return;
-    final List<String> keys = <String>[
+    final List<String> keys = <String>{
+      ..._uploadedKeys,
       for (final int idx in _selected)
         if (_jobs[idx]['proof_key'] is String &&
             (_jobs[idx]['proof_key'] as String).isNotEmpty)
           _jobs[idx]['proof_key'] as String,
-    ];
+    }.toList();
     if (keys.isEmpty) {
       showMessage(
         context,
         AppL10n.pick(
-          'Select at least one verified job with proof photo.',
-          'اختر عملاً واحداً على الأقل يحتوي على صورة إثبات.',
+          'Upload a work photo or select a verified job first.',
+          'ارفع صورة من أعمالك أو اختر عملاً موثقاً أولاً.',
         ),
         isError: true,
       );
@@ -68,8 +118,8 @@ class _SelectVerifiedJobsScreenState extends State<SelectVerifiedJobsScreen> {
       showMessage(
         context,
         AppL10n.pick(
-          '${keys.length} verified job photo(s) added to profile',
-          'تمت إضافة ${keys.length} صورة من الأعمال الموثقة إلى ملفك',
+          '${keys.length} portfolio photo(s) saved to your profile',
+          'تم حفظ ${keys.length} صورة في معرض أعمالك',
         ),
       );
       Navigator.of(context).pop();
@@ -110,7 +160,101 @@ class _SelectVerifiedJobsScreenState extends State<SelectVerifiedJobsScreen> {
                     const SizedBox(width: 40),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: _uploadingPhoto ? null : _pickAndUploadWorkPhoto,
+                    icon: _uploadingPhoto
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.add_photo_alternate_rounded,
+                            color: AppColors.primary,
+                          ),
+                    label: Text(
+                      AppL10n.pick(
+                        'Upload Photo of Recent Work',
+                        'رفع صورة من آخر أعمالك',
+                      ),
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                if (_uploadedKeys.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 82,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _uploadedKeys.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      itemBuilder: (BuildContext context, int i) {
+                        final String key = _uploadedKeys[i];
+                        final String url =
+                            ApiConfig.resolveMediaUrl('/api/v1/files/$key');
+                        return Stack(
+                          children: <Widget>[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.network(
+                                url,
+                                width: 82,
+                                height: 82,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  width: 82,
+                                  height: 82,
+                                  color: AppColors.emeraldCard,
+                                  child: const Icon(
+                                    Icons.broken_image_rounded,
+                                    color: Colors.white54,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 4,
+                              right: 4,
+                              child: GestureDetector(
+                                onTap: () => _removePortfolioKey(key),
+                                child: Container(
+                                  padding: const EdgeInsets.all(2),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.white,
+                                    size: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
